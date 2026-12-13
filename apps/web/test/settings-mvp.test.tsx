@@ -758,7 +758,7 @@ describe('SettingsView MVP: Google Calendar, Notifications/Web Push, and Account
       expect(exportCalls).toBe(1);
       expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
       expect(clickedDownloads).toHaveLength(1);
-      expect(clickedDownloads[0]).toMatch(/^cedar-export-\d{4}-\d{2}-\d{2}\.json$/);
+      expect(clickedDownloads[0]).toMatch(/^task-export-\d{4}-\d{2}-\d{2}\.json$/);
       expect(
         within(privacyCard).getByText('Copia de tus datos descargada en formato JSON.'),
       ).toBeInTheDocument();
@@ -1485,7 +1485,7 @@ describe('SettingsView MVP: Google Calendar, Notifications/Web Push, and Account
       () => {
         expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
         expect(clickedDownloads).toHaveLength(1);
-        expect(clickedDownloads[0]).toMatch(/^cedar-export-\d{4}-\d{2}-\d{2}\.md$/);
+        expect(clickedDownloads[0]).toMatch(/^task-export-\d{4}-\d{2}-\d{2}\.md$/);
         expect(
           within(privacyCard).getByText('Copia de tus datos descargada en formato Markdown.'),
         ).toBeInTheDocument();
@@ -1497,7 +1497,7 @@ describe('SettingsView MVP: Google Calendar, Notifications/Web Push, and Account
     expect((capturedBlob as Blob | null)?.type).toBe('text/markdown;charset=utf-8');
     const markdownText = await readBlobText(capturedBlob as unknown as Blob);
 
-    expect(markdownText).toContain('# Cedar Workspace — Export');
+    expect(markdownText).toContain('# Task — Export');
     expect(markdownText).toContain('America/Mexico_City');
     expect(markdownText).toContain('## Notas');
     expect(markdownText).toContain('### Plan semanal de producto');
@@ -1638,7 +1638,7 @@ describe('SettingsView MVP: Google Calendar, Notifications/Web Push, and Account
 
     expect(exportEndpointCalled).toBe(false);
     const markdownText = await readBlobText(capturedBlob as unknown as Blob);
-    expect(markdownText).toContain('# Cedar Workspace — Export');
+    expect(markdownText).toContain('# Task — Export');
     expect(markdownText).toContain('### Idea local offline');
     expect(markdownText).toContain('#personal');
     expect(markdownText).toContain('- [ ] Comprar café en grano');

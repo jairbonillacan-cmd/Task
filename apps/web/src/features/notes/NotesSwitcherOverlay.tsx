@@ -1,5 +1,6 @@
 import { BottomSheet, Popover, PopoverContent, PopoverTrigger } from '@cedar/ui';
 import type { ReactNode } from 'react';
+import { RadialReveal } from '../../components/morph';
 import { NoteList, type NoteListProps } from './NoteList';
 
 export interface NotesSwitcherOverlayProps {
@@ -21,7 +22,7 @@ export function NotesSwitcherOverlay({
   closeLabel,
   noteListProps,
 }: NotesSwitcherOverlayProps): ReactNode {
-  const noteListNode = open ? <NoteList {...noteListProps} /> : null;
+  const noteListNode = <NoteList {...noteListProps} />;
 
   if (isCompactWorkspace) {
     return (
@@ -45,6 +46,7 @@ export function NotesSwitcherOverlay({
       <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
       <PopoverContent align="end" width="lg" compact className="cedar-notes-switcher-popover">
         {noteListNode}
+        <RadialReveal origin="anchor" />
       </PopoverContent>
     </Popover>
   );

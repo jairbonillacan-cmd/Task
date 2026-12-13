@@ -61,6 +61,7 @@ import {
   MORPH_SPRING,
   isReduceMotionPreferred,
   liquidMorphEase,
+  taskTitleMorphId,
 } from '../../components/morph-motion';
 import { isEscapeOwnedByLayerAbove } from '../../lib/escape-layer';
 import { useInertBackground } from '../../lib/modal-inert';
@@ -102,10 +103,11 @@ export interface TaskDetailModalProps {
 
 type ConfirmAction = null | 'archive' | 'delete';
 
-const DEFAULT_WIDTH = 496;
-const DEFAULT_HEIGHT = 576;
 const MIN_WIDTH = 280;
 const MIN_HEIGHT = 380;
+const MAX_WIDTH = 980;
+const MAX_HEIGHT = 900;
+const EDGE = 12;
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -127,19 +129,22 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-function computeInitialRect(): { x: number; y: number; width: number; height: number } {
-  if (typeof window === 'undefined') {
-    return { x: 160, y: 96, width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
-  }
-  const width = Math.min(DEFAULT_WIDTH, Math.max(280, window.innerWidth - 24));
-  const height = Math.min(DEFAULT_HEIGHT, Math.max(280, window.innerHeight - 64));
-  const x = Math.max(12, Math.round((window.innerWidth - width) / 2));
-  const y = Math.max(24, Math.round((window.innerHeight - height) / 2));
-  return { x, y, width, height };
+function computeInitialRect(): InspectorRect {
+  const viewportWidth = typeof window === 'undefined' ? 1280 : window.innerWidth;
+  const viewportHeight = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const width = Math.round(
+    Math.min(MAX_WIDTH, Math.max(560, viewportWidth * 0.7), viewportWidth - EDGE * 2),
+  );
+  const height = Math.round(
+    Math.min(MAX_HEIGHT, Math.max(600, viewportHeight * 0.89), viewportHeight - EDGE * 2),
+  );
+  return {
+    width,
+    height,
+    x: Math.round((viewportWidth - width) / 2),
+    y: Math.round((viewportHeight - height) / 2),
+  };
 }
-
-/** Viewport margin the floating window can be thrown to (it springs back from beyond). */
-const EDGE = 12;
 
 interface InspectorRect {
   readonly x: number;
@@ -152,13 +157,14 @@ interface InspectorRect {
 interface MorphOrigin {
   readonly x: number;
   readonly y: number;
-  readonly scale: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
 }
 
 /**
  * Rows opt in with data-task-morph-id. The window grows out of the row it was
- * opened from and shrinks back into it on close; with no row (e.g. the task was
- * just deleted) it simply blurs away in place.
+ * opened from and shrinks back toward it on close. With no visible row,
+ * the inspector scales and fades in place.
  */
 function morphOriginFor(taskId: string | null, rect: InspectorRect): MorphOrigin | null {
   if (taskId === null || typeof document === 'undefined') {
@@ -170,14 +176,16 @@ function morphOriginFor(taskId: string | null, rect: InspectorRect): MorphOrigin
     return null;
   }
   const box = row.getBoundingClientRect();
-  if (box.width === 0 || box.height === 0) {
+  if (box.width === 0 || box.height === 0 || box.bottom < 0 || box.top > window.innerHeight) {
     return null;
   }
-  const scale = Math.min(1, Math.max(0.35, box.width / rect.width));
+  const scaleX = Math.min(1, Math.max(0.18, box.width / rect.width));
+  const scaleY = Math.min(1, Math.max(0.18, box.height / rect.height));
   return {
-    x: box.left - rect.x,
-    y: box.top + box.height / 2 - (rect.y + (rect.height * scale) / 2),
-    scale,
+    x: box.left + box.width / 2 - (rect.x + (rect.width * scaleX) / 2),
+    y: box.top + box.height / 2 - (rect.y + (rect.height * scaleY) / 2),
+    scaleX,
+    scaleY,
   };
 }
 
@@ -187,8 +195,8 @@ const INSPECTOR_VARIANTS: Variants = {
       return { opacity: 0 };
     }
     return origin
-      ? { opacity: 0, x: origin.x, y: origin.y, scale: origin.scale, filter: 'blur(14px)' }
-      : { opacity: 0, x: 0, y: 14, scale: 0.95, filter: 'blur(16px)' };
+      ? { opacity: 0.65, ...origin }
+      : { opacity: 0, x: 0, y: 8, scaleX: 0.96, scaleY: 0.96 };
   },
   shown: () =>
     isReduceMotionPreferred()
@@ -196,20 +204,20 @@ const INSPECTOR_VARIANTS: Variants = {
           opacity: 1,
           x: 0,
           y: 0,
-          scale: 1,
+          scaleX: 1,
+          scaleY: 1,
           transition: { duration: 0.12 },
         }
       : {
           opacity: 1,
           x: 0,
           y: 0,
-          scale: 1,
-          filter: 'blur(0px)',
+          scaleX: 1,
+          scaleY: 1,
           transition: {
             duration: 0.48,
             ease: liquidMorphEase,
-            opacity: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-            filter: { duration: 0.38, ease: liquidMorphEase },
+            opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
           },
         },
   gone: (origin: MorphOrigin | null) => {
@@ -219,22 +227,18 @@ const INSPECTOR_VARIANTS: Variants = {
     return origin
       ? {
           opacity: 0,
-          x: origin.x,
-          y: origin.y,
-          scale: origin.scale,
-          filter: 'blur(14px)',
+          ...origin,
           transition: {
-            duration: 0.38,
+            duration: 0.26,
             ease: liquidMorphEase,
-            opacity: { duration: 0.2, delay: 0.08 },
-            filter: { duration: 0.22 },
+            opacity: { duration: 0.16 },
           },
         }
       : {
           opacity: 0,
-          scale: 0.96,
-          filter: 'blur(12px)',
-          transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
+          scaleX: 0.96,
+          scaleY: 0.96,
+          transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
         };
   },
 };
@@ -289,6 +293,7 @@ export function TaskDetailModal({
     readonly origin: MorphOrigin | null;
   }>({ taskId: null, origin: null });
   const lastOpenTaskIdRef = useRef<string | null>(null);
+  const sheetTaskRef = useRef(task);
   const exitOriginRef = useRef<MorphOrigin | null>(null);
   const rectRef = useRef(rect);
   rectRef.current = rect;
@@ -440,6 +445,21 @@ export function TaskDetailModal({
   const lastSyncedTaskIdRef = useRef<string | null>(task?.id ?? null);
   const taskId = task?.id ?? null;
 
+  useLayoutEffect(() => {
+    if (isMobile || taskId === null) {
+      return;
+    }
+
+    const refitWindow = () => {
+      dragX.jump(0);
+      dragY.jump(0);
+      setRect(computeInitialRect());
+    };
+
+    window.addEventListener('resize', refitWindow);
+    return () => window.removeEventListener('resize', refitWindow);
+  }, [dragX, dragY, isMobile, taskId]);
+
   const handleClose = useCallback(() => {
     if (lastOpenTaskIdRef.current !== null && !isMobile) {
       const currentRect = rectRef.current;
@@ -463,29 +483,35 @@ export function TaskDetailModal({
     }
     const isSwitchingWhileOpen = lastSyncedTaskIdRef.current !== null && nextId !== null;
     lastSyncedTaskIdRef.current = nextId;
+    if (!task) {
+      return;
+    }
     setConfirmAction(null);
-    setTitleDraft(task?.title ?? '');
-    setDescDraft(task?.description ?? '');
-    setTagDraft(task?.tag ?? '');
+    setTitleDraft(task.title);
+    setDescDraft(task.description ?? '');
+    setTagDraft(task.tag ?? '');
     setSubtaskDraft('');
     setEditingSubtaskId(null);
     setEditingSubtaskDraft('');
     setLivePostponeMessage('');
-    if (task) {
-      setRect(computeInitialRect());
-      // Re-center a window the user had dragged away; on first open the
-      // morph-in animation owns x/y, so leave them alone.
-      if (isSwitchingWhileOpen) {
-        dragX.set(0);
-        dragY.set(0);
-      }
+    setRect(computeInitialRect());
+    // Re-center on task switch. On first open, the entrance owns x/y.
+    if (isSwitchingWhileOpen) {
+      dragX.set(0);
+      dragY.set(0);
     }
   }, [dragX, dragY, task]);
+
+  useLayoutEffect(() => {
+    if (task && isMobile) {
+      sheetTaskRef.current = task;
+    }
+  }, [isMobile, task]);
 
   // Measure morph origin cleanly in useLayoutEffect (never during render)
   useLayoutEffect(() => {
     if (isMobile) {
-      lastOpenTaskIdRef.current = taskId;
+      lastOpenTaskIdRef.current = null;
       exitOriginRef.current = null;
       return;
     }
@@ -722,14 +748,18 @@ export function TaskDetailModal({
     if (previousId === null || taskId === null || previousId === taskId || !body) {
       return;
     }
-    body.scrollTop = 0;
+    const scrollArea = body.closest('.cedar-sheet-body') ?? body;
+    scrollArea.scrollTop = 0;
     if (isReducedMotion) {
       return;
     }
     void animateBody(
-      body,
-      { opacity: [0.2, 1], y: [6, 0], filter: ['blur(4px)', 'blur(0px)'] },
-      { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+      '.cedar-task-inspector__content',
+      { opacity: [0.35, 1], y: [6, 0] },
+      {
+        duration: 0.22,
+        ease: [0.22, 1, 0.36, 1],
+      },
     );
   }, [animateBody, bodyScope, isReducedMotion, taskId]);
 
@@ -773,8 +803,11 @@ export function TaskDetailModal({
       return;
     }
     // The visible left/top edge is the resting rect plus the current drag offset.
-    const maxW = Math.min(860, window.innerWidth - (rect.x + dragX.get()) - 16);
-    const maxH = Math.min(780, window.innerHeight - (rect.y + dragY.get()) - 16);
+    const maxW = Math.max(1, Math.min(MAX_WIDTH, window.innerWidth - rect.x - dragX.get() - EDGE));
+    const maxH = Math.max(
+      1,
+      Math.min(MAX_HEIGHT, window.innerHeight - rect.y - dragY.get() - EDGE),
+    );
     const minW = Math.min(MIN_WIDTH, maxW);
     const minH = Math.min(MIN_HEIGHT, maxH);
     const nextW = Math.min(maxW, Math.max(minW, resize.originW + (event.clientX - resize.startX)));
@@ -924,7 +957,7 @@ export function TaskDetailModal({
     };
 
     return (
-      <>
+      <div className="cedar-task-inspector__content">
         {!isMobile && !isReducedMotion ? (
           <RadialReveal key={activeTask.id} delay={0.06} origin="center" />
         ) : null}
@@ -959,6 +992,7 @@ export function TaskDetailModal({
                       : { layout: MORPH_SPRING, opacity: { duration: 0.16 } }
                   }
                 >
+                  <RadialReveal origin="top-right" />
                   <div className="cedar-task-inspector__confirm-copy">
                     <strong id={confirmTitleId} className="cedar-task-inspector__confirm-title">
                       {confirmAction === 'archive' ? copy.archiveTitle : copy.deleteTitle}
@@ -1010,7 +1044,7 @@ export function TaskDetailModal({
                       type="button"
                       aria-label={copy.closeLabel}
                       title={copy.closeLabel}
-                      className="cedar-task-inspector__icon-btn cedar-pressable"
+                      className="cedar-task-inspector__icon-btn devand-press"
                       onClick={handleClose}
                     >
                       <X size={15} strokeWidth={1.65} aria-hidden="true" />
@@ -1027,7 +1061,7 @@ export function TaskDetailModal({
                       type="button"
                       aria-pressed={showSubtasks}
                       data-active={showSubtasks ? 'true' : undefined}
-                      className="cedar-task-inspector__action-pill cedar-pressable"
+                      className="cedar-task-inspector__action-pill devand-press"
                       onClick={() => setShowSubtasks((v) => !v)}
                     >
                       <ListChecks size={14} strokeWidth={1.55} aria-hidden="true" />
@@ -1039,7 +1073,7 @@ export function TaskDetailModal({
                       type="button"
                       aria-label={copy.archiveLabel}
                       title={copy.archiveLabel}
-                      className="cedar-task-inspector__icon-btn cedar-pressable"
+                      className="cedar-task-inspector__icon-btn devand-press"
                       onClick={() => setConfirmAction('archive')}
                     >
                       {!isReducedMotion ? (
@@ -1053,7 +1087,7 @@ export function TaskDetailModal({
                       type="button"
                       aria-label={copy.deleteLabel}
                       title={copy.deleteLabel}
-                      className="cedar-task-inspector__icon-btn cedar-task-inspector__icon-btn--danger cedar-pressable"
+                      className="cedar-task-inspector__icon-btn cedar-task-inspector__icon-btn--danger devand-press"
                       onClick={() => setConfirmAction('delete')}
                     >
                       {!isReducedMotion ? (
@@ -1067,8 +1101,10 @@ export function TaskDetailModal({
             </AnimatePresence>
           </header>
 
-          <input
+          <m.input
             ref={titleInputRef}
+            layoutId={isReducedMotion || isMobile ? undefined : taskTitleMorphId(activeTask.id)}
+            transition={MORPH_SPRING}
             type="text"
             enterKeyHint="done"
             aria-label={copy.titlePlaceholder}
@@ -1097,7 +1133,7 @@ export function TaskDetailModal({
                 <button
                   type="button"
                   aria-label={`${copy.statusFieldLabel}: ${statusMeta.label}`}
-                  className="cedar-picker-trigger cedar-pressable"
+                  className="cedar-picker-trigger devand-press"
                   data-selected="true"
                 >
                   <Badge size="sm" tone={statusMeta.tone} dot>
@@ -1105,7 +1141,7 @@ export function TaskDetailModal({
                   </Badge>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="start" className="cedar-task-inspector__popup">
                 {(['pending', 'in_progress', 'done'] as const).map((statusOption) => {
                   const meta = getTaskStatusPresentation(statusOption, locale);
                   return (
@@ -1134,7 +1170,7 @@ export function TaskDetailModal({
                   aria-label={`${copy.priorityFieldLabel}: ${priorityMeta ? priorityMeta.label : copy.priorityNoneOption}`}
                   data-selected={priorityMeta ? 'true' : undefined}
                   data-hole={!priorityMeta ? 'true' : undefined}
-                  className="cedar-picker-trigger cedar-pressable"
+                  className="cedar-picker-trigger devand-press"
                 >
                   {priorityMeta ? (
                     <Flag size={13} strokeWidth={1.5} aria-hidden="true" />
@@ -1144,7 +1180,7 @@ export function TaskDetailModal({
                   <span>{priorityMeta ? priorityMeta.label : copy.noPriority}</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="start" className="cedar-task-inspector__popup">
                 {(
                   [
                     [null, copy.priorityNoneOption],
@@ -1177,7 +1213,7 @@ export function TaskDetailModal({
                   aria-label={`${copy.tagFieldLabel}: ${activeTask.tag || copy.tagNoneOption}`}
                   data-selected={activeTask.tag ? 'true' : undefined}
                   data-hole={!activeTask.tag ? 'true' : undefined}
-                  className="cedar-picker-trigger cedar-pressable"
+                  className="cedar-picker-trigger devand-press"
                 >
                   {activeTask.tag ? (
                     <Tag size={13} strokeWidth={1.5} aria-hidden="true" />
@@ -1187,7 +1223,12 @@ export function TaskDetailModal({
                   <span>{activeTask.tag || copy.tagFallback}</span>
                 </button>
               </PopoverTrigger>
-              <PopoverContent align="start" width="sm" compact>
+              <PopoverContent
+                align="start"
+                width="sm"
+                compact
+                className="cedar-task-inspector__popup"
+              >
                 <form className="cedar-task-inspector__tag-form" onSubmit={handleSaveTag}>
                   <Input
                     size="sm"
@@ -1236,13 +1277,13 @@ export function TaskDetailModal({
                   type="button"
                   aria-label={copy.postponeAria}
                   data-hole="true"
-                  className="cedar-picker-trigger cedar-pressable"
+                  className="cedar-picker-trigger devand-press"
                 >
                   <CalendarClock size={13} strokeWidth={1.5} aria-hidden="true" />
                   <span>{copy.postponeChip}</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="start" className="cedar-task-inspector__popup">
                 <DropdownMenuItem
                   shortcut={afternoonPreview.dueTime}
                   onSelect={() =>
@@ -1272,18 +1313,20 @@ export function TaskDetailModal({
             </output>
           ) : null}
 
-          <textarea
-            rows={2}
-            aria-label={copy.descPlaceholder}
-            placeholder={copy.descPlaceholder}
-            value={descDraft}
-            onChange={(event) => {
-              const val = event.currentTarget.value;
-              setDescDraft(val);
-              onUpdateTask(activeTask.id, { description: val.trim() || null });
-            }}
-            className="cedar-task-inspector__desc-input"
-          />
+          <div className="cedar-task-inspector__description" data-description={descDraft}>
+            <textarea
+              rows={2}
+              aria-label={copy.descPlaceholder}
+              placeholder={copy.descPlaceholder}
+              value={descDraft}
+              onChange={(event) => {
+                const val = event.currentTarget.value;
+                setDescDraft(val);
+                onUpdateTask(activeTask.id, { description: val.trim() || null });
+              }}
+              className="cedar-task-inspector__desc-input"
+            />
+          </div>
 
           {sourceNoteHref ? (
             <div className="cedar-task-inspector__source" data-testid="task-detail-source-note">
@@ -1482,7 +1525,7 @@ export function TaskDetailModal({
                 <button
                   type="submit"
                   disabled={!subtaskDraft.trim()}
-                  className="cedar-task-inspector__subtask-submit cedar-pressable"
+                  className="cedar-task-inspector__subtask-submit devand-press"
                 >
                   <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
                   <span>{copy.addSubtask}</span>
@@ -1507,11 +1550,12 @@ export function TaskDetailModal({
             onChangeNotes={(id, nextNotes) => onUpdateTask(id, { notes: nextNotes })}
           />
         </Suspense>
-      </>
+      </div>
     );
   };
 
   if (isMobile) {
+    const sheetTask = task ?? sheetTaskRef.current;
     return (
       <BottomSheet
         open={task !== null}
@@ -1528,13 +1572,13 @@ export function TaskDetailModal({
         closeLabel={copy.closeLabel}
         className="cedar-task-inspector__sheet"
       >
-        {task ? (
+        {sheetTask ? (
           <div
             ref={bodyScope}
             data-testid="task-detail-modal"
-            className="cedar-task-inspector__body cedar-task-inspector__body--sheet cedar-scroll-contain"
+            className="cedar-task-inspector__body cedar-task-inspector__body--sheet"
           >
-            {renderInspectorContent(task)}
+            {renderInspectorContent(sheetTask)}
           </div>
         ) : null}
       </BottomSheet>
@@ -1591,6 +1635,7 @@ export function TaskDetailModal({
           onPointerMove={handleResizePointerMove}
           onPointerUp={handleResizePointerEnd}
           onPointerCancel={handleResizePointerEnd}
+          onLostPointerCapture={handleResizePointerEnd}
         />
       </m.dialog>
     ) : null;

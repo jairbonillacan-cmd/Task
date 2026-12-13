@@ -1,4 +1,4 @@
-const DEFAULT_TITLE = 'Cedar';
+const DEFAULT_TITLE = 'Task';
 const DEFAULT_DEEP_LINK = '/notes';
 const DEFAULT_ICON_PATH = '/icon.svg';
 

@@ -100,16 +100,28 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  .cedar-popover-content.cedar-date-popover,
-  .cedar-date-popover {
+  .cedar-popover-content:is(.cedar-date-popover, .cedar-time-popover) {
+    --popover-enter-duration: var(--dur-base);
+    --popover-enter-ease: var(--ease-spring-soft);
+    --picker-available-height: min(
+      var(--radix-popover-content-available-height, 100dvh),
+      calc(var(--cedar-vvh, 100dvh) - var(--space-4))
+    );
+    z-index: calc(var(--z-modal) + 1);
+    max-block-size: var(--picker-available-height);
+    max-inline-size: min(
+      calc(100dvw - var(--space-8)),
+      var(--radix-popover-content-available-width, 100dvw)
+    );
+    background-color: var(--bg-surface);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-2);
+  }
+
+  .cedar-popover-content.cedar-date-popover {
     width: 20.5rem;
-    max-inline-size: calc(100vw - 1.5rem);
     padding: 0.75rem;
-    border-radius: 2rem;
-    border: 1px solid var(--border-pane, var(--border-strong));
-    background-color: var(--bg-canvas, var(--bg-surface));
-    box-shadow: var(--shadow-modal);
-    overflow: hidden;
   }
 
   .cedar-date-popover__surface {
@@ -124,6 +136,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--space-2);
     padding-inline: 0.25rem;
   }
@@ -172,7 +185,7 @@
 
   .cedar-date-popover__grid-viewport {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
   }
 
   .cedar-date-popover__days-stage {
@@ -222,7 +235,8 @@
     align-items: center;
     justify-content: center;
     inline-size: 100%;
-    aspect-ratio: 1;
+    min-block-size: 2rem;
+    block-size: min(2.5rem, calc((var(--picker-available-height, 100dvh) - 7rem) / 6));
     padding: 0;
     border: 0;
     border-radius: 1rem;
@@ -267,7 +281,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    block-size: 3.25rem;
+    min-block-size: 2rem;
+    block-size: min(3rem, calc((var(--picker-available-height, 100dvh) - 5rem) / 4));
     padding: 0 0.5rem;
     border: 0;
     border-radius: 1rem;
@@ -314,18 +329,9 @@
   }
 
   /* ── Dual-Ring SVG Analog Clock Dial Time Popover ────────────── */
-  .cedar-popover-content.cedar-time-popover,
-  .cedar-time-popover {
+  .cedar-popover-content.cedar-time-popover {
     width: 18.25rem;
-    max-height: calc(100dvh - 2rem);
     padding: 0.625rem;
-    border-radius: 2.5rem;
-    border: 1px solid var(--border-pane, var(--border-strong));
-    background-color: var(--bg-canvas, var(--bg-surface));
-    box-shadow: var(--shadow-modal);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   .cedar-time-popover__surface {
@@ -413,8 +419,8 @@
 
   .cedar-time-dial {
     display: block;
-    inline-size: 13.5rem;
-    block-size: 13.5rem;
+    inline-size: min(100%, clamp(9rem, calc(var(--picker-available-height) - 9rem), 13.5rem));
+    aspect-ratio: 1;
     cursor: pointer;
     touch-action: none;
     user-select: none;
@@ -445,7 +451,7 @@
 
   .cedar-time-dial__hand-group {
     transform-origin: 120px 120px;
-    transition: transform 620ms cubic-bezier(0.34, 1.45, 0.5, 1);
+    transition: transform var(--dur-slow) var(--ease-spring-soft);
   }
 
   .cedar-time-dial__hand-group[data-dragging="true"] {
@@ -456,12 +462,12 @@
     stroke: var(--action-primary);
     stroke-width: 2;
     stroke-linecap: round;
-    transition: y2 360ms ease;
+    transition: y2 var(--dur-base) var(--ease-smooth-out);
   }
 
   .cedar-time-dial__hand-tip {
     fill: var(--action-primary);
-    transition: cy 360ms ease, r 280ms ease;
+    transition: cy var(--dur-base) var(--ease-smooth-out), r var(--dur-base) var(--ease-smooth-out);
   }
 
   .cedar-time-dial__floating-minute {
@@ -480,7 +486,7 @@
 
   .cedar-time-dial__ring {
     opacity: 0.34;
-    transition: opacity 320ms ease;
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
 
   .cedar-time-dial__ring[data-active="true"] {
@@ -598,8 +604,7 @@
   }
 
   @media (pointer: coarse) {
-    .cedar-popover-content.cedar-date-popover,
-    .cedar-date-popover {
+    .cedar-popover-content.cedar-date-popover {
       width: min(22rem, calc(100vw - 1.5rem));
       padding: 0.5rem;
     }
@@ -627,10 +632,10 @@
       min-block-size: var(--tap-target-min);
     }
 
-    .cedar-date-popover__day {
+    .cedar-date-popover__day,
+    .cedar-date-popover__picker-cell {
       min-inline-size: 0;
       min-block-size: var(--tap-target-min);
-      aspect-ratio: auto;
     }
   }
 

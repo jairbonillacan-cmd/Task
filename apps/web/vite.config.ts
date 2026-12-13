@@ -2,8 +2,8 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { type HtmlTagDescriptor, type Plugin, defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { DEFAULT_APP_NAME } from './src/lib/brand';
 
-const DEFAULT_APP_NAME = 'Cedar';
 const LIGHT_CANVAS_COLOR = '#fbf9fc';
 
 function escapeHtml(value: string): string {

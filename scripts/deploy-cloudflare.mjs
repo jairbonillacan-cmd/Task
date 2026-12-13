@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const DEFAULT_WORKER_NAME = 'cedar-api';
 const DEFAULT_D1_DATABASE_NAME = 'cedar-db';
 const DEFAULT_R2_BUCKET_NAME = 'cedar-media';
-const DEFAULT_APP_NAME = 'Cedar';
+const DEFAULT_APP_NAME = 'Task';
 const DEFAULT_COMPATIBILITY_DATE = '2026-12-06';
 const DEFAULT_AI_PRIMARY_MODEL = 'deepseek/deepseek-v4.1-flash';
 const DEFAULT_AI_FALLBACK_MODEL = 'anthropic/claude-haiku-5.5';
@@ -234,7 +234,7 @@ export function parseCliArgs(argv) {
 function printUsage() {
   console.log(`Usage: node scripts/deploy-cloudflare.mjs [options]
 
-Single-origin Cloudflare Workers + Static Assets deploy helper for Cedar.
+Single-origin Cloudflare Workers + Static Assets deploy helper for Task.
 
 Options:
   --dry-run          Validate config and print the execution plan without mutating files or running Wrangler
@@ -248,7 +248,7 @@ Environment variables (or fallback from gitignored apps/api/wrangler.deploy.json
   CF_D1_DATABASE_NAME      D1 database name (default: cedar-db)
   CF_D1_DATABASE_ID        D1 database UUID (required; must not be all zeros)
   CF_R2_BUCKET_NAME        R2 bucket name (default: cedar-media)
-  VITE_APP_NAME            Public application name for web build (default: Cedar)
+  VITE_APP_NAME            Public application name for web build (default: Task)
   VITE_APP_SHORT_NAME      Short PWA name for web build (defaults to VITE_APP_NAME)
   VITE_TURNSTILE_SITE_KEY  Optional Cloudflare Turnstile site key for web build
   VITE_VAPID_PUBLIC_KEY    Optional Web Push VAPID public key for web build

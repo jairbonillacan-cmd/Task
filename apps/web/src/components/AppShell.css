@@ -310,10 +310,10 @@
     height: 3.75rem;
     padding: 0.3125rem;
     border-radius: var(--radius-pill);
-    background-color: color-mix(in srgb, var(--bg-surface-low) 90%, transparent);
+    background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);
     backdrop-filter: blur(20px) saturate(1.7);
     -webkit-backdrop-filter: blur(20px) saturate(1.7);
-    border: 0;
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-pill);
   }
 
@@ -497,9 +497,9 @@
       width: 5rem;
       height: 100dvh;
       flex-shrink: 0;
-      padding: 1rem 0.5rem 1rem 1rem;
-      background-color: transparent;
-      border-inline-end: 0;
+      padding: var(--space-4) var(--space-2);
+      background-color: var(--bg-surface-lowest);
+      border-inline-end: 1px solid var(--border-pane);
       z-index: var(--z-sticky);
     }
 
@@ -512,14 +512,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-4);
     }
 
     .cedar-shell__orb-nav {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0;
+      gap: var(--space-2);
     }
 
     .cedar-shell__orb-footer {
@@ -551,16 +551,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 3.5rem;
-      height: 3.5rem;
+      width: var(--devand-orb-size);
+      height: var(--devand-orb-size);
       padding: 0;
       border: 0;
-      border-radius: 1.75rem;
+      border-radius: var(--radius-pill);
       background-color: var(--bg-surface-low);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       text-decoration: none;
       cursor: pointer;
-      transition: border-radius 420ms var(--ease-orb-morph), background-color 220ms var(--ease-out),
+      transition: border-radius 300ms var(--devand-orb-ease), background-color 220ms var(--ease-out),
         color 180ms var(--ease-out), transform 440ms var(--ease-button-rebound);
     }
 
@@ -580,8 +580,22 @@
     }
 
     .cedar-shell__orb-brand {
-      color: var(--text-primary);
-      margin-block-end: 0.375rem;
+      flex-direction: column;
+      gap: var(--space-1);
+      border-radius: var(--radius-control);
+      background-color: var(--action-primary);
+      color: var(--on-action-primary);
+    }
+
+    .cedar-shell__orb-wordmark {
+      max-inline-size: 100%;
+      padding-inline: var(--space-1);
+      overflow: hidden;
+      font-size: var(--text-xs);
+      line-height: 1;
+      font-weight: var(--font-weight-semibold);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .cedar-shell__orb-icon {
@@ -590,11 +604,11 @@
       justify-content: center;
     }
 
-    /* Signature circle (28px) -> squircle (12px) elastic overshoot active morph */
+    /* The current route has a square profile and a palette accent. */
     .cedar-shell__orb-link[aria-current="page"] {
-      border-radius: 0.75rem;
-      background-color: var(--bg-surface-active-orb, var(--bg-surface-highest));
-      color: var(--action-primary);
+      border-radius: var(--devand-orb-active-radius);
+      background-color: var(--accent-soft);
+      color: var(--text-primary);
     }
 
     .cedar-shell__orb-link[aria-current="page"] svg {
@@ -713,15 +727,40 @@
     }
   }
 
+  @media (min-width: 48rem) and (max-height: 30rem) {
+    .cedar-shell[data-nav-style="tasks"] .cedar-shell__rail,
+    .cedar-shell[data-nav-style="compact"] .cedar-shell__rail {
+      --devand-orb-size: var(--tap-target-min);
+      gap: var(--space-2);
+      padding-block: var(--space-2);
+    }
+
+    .cedar-shell__orb-top,
+    .cedar-shell__orb-nav,
+    .cedar-shell__orb-footer {
+      gap: var(--space-1);
+    }
+  }
+
+  @media (min-width: 48rem) and (max-height: 24rem) {
+    .cedar-shell[data-nav-style="tasks"] .cedar-shell__rail,
+    .cedar-shell[data-nav-style="compact"] .cedar-shell__rail {
+      overflow-y: auto;
+    }
+  }
+
   /* ── Pointer-scoped hover states ─────────────────────────────── */
   @media (hover: hover) and (pointer: fine) {
-    .cedar-shell__orb-brand:hover,
     .cedar-shell__orb-link:hover:not([aria-current="page"]),
     .cedar-shell__orb-options:hover:not([data-active="true"]) {
       background-color: var(--bg-surface-high);
       color: var(--action-primary);
       border-radius: 1.125rem;
       transform: scale(1.03);
+    }
+
+    .cedar-shell__orb-brand:hover {
+      background-color: var(--action-primary-hover);
     }
 
     .cedar-shell__orb-utility:hover {
@@ -859,7 +898,14 @@
 
     .cedar-shell__orb-link[aria-current="page"],
     .cedar-shell__dock-link[aria-current="page"] {
-      border-color: Highlight;
+      outline: 1px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .cedar-shell__orb-link[aria-current="page"]:focus-visible,
+    .cedar-shell__dock-link[aria-current="page"]:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
     }
 
     .cedar-notifications-trigger__icon {

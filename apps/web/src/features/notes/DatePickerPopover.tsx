@@ -471,7 +471,7 @@ export function CalendarPickerSurface({
 
   return (
     <div className="cedar-date-popover__surface">
-      {showRadialReveal ? <RadialReveal delay={0.04} origin="center" /> : null}
+      {showRadialReveal ? <RadialReveal delay={0.04} origin="anchor" /> : null}
 
       <div className="cedar-date-popover__header">
         <div className="cedar-date-popover__heading-links">
@@ -480,7 +480,7 @@ export function CalendarPickerSurface({
               <button
                 type="button"
                 aria-label={`${labels.selectMonth}: ${monthName}`}
-                className="cedar-date-popover__link cedar-pressable"
+                className="cedar-date-popover__link devand-press"
                 onClick={openMonthsScale}
               >
                 {monthName}
@@ -488,7 +488,7 @@ export function CalendarPickerSurface({
               <button
                 type="button"
                 aria-label={`${labels.selectYear}: ${viewYear}`}
-                className="cedar-date-popover__link cedar-tabular cedar-pressable"
+                className="cedar-date-popover__link cedar-tabular devand-press"
                 onClick={openYearsScale}
               >
                 {viewYear}
@@ -498,7 +498,7 @@ export function CalendarPickerSurface({
             <button
               type="button"
               aria-label={`${labels.selectYear}: ${viewYear}`}
-              className="cedar-date-popover__link cedar-tabular cedar-pressable"
+              className="cedar-date-popover__link cedar-tabular devand-press"
               onClick={openYearsScale}
             >
               {viewYear}
@@ -514,7 +514,7 @@ export function CalendarPickerSurface({
           <button
             type="button"
             aria-label={labels.prev}
-            className="cedar-date-popover__nav cedar-pressable"
+            className="cedar-date-popover__nav devand-press"
             onClick={() => handleStep(-1)}
           >
             <ChevronLeft size={16} strokeWidth={1.65} aria-hidden="true" />
@@ -522,7 +522,7 @@ export function CalendarPickerSurface({
           <button
             type="button"
             aria-label={labels.next}
-            className="cedar-date-popover__nav cedar-pressable"
+            className="cedar-date-popover__nav devand-press"
             onClick={() => handleStep(1)}
           >
             <ChevronRight size={16} strokeWidth={1.65} aria-hidden="true" />
@@ -557,7 +557,7 @@ export function CalendarPickerSurface({
                     data-current={isCurrent ? 'true' : undefined}
                     data-selected={isSelected ? 'true' : undefined}
                     aria-pressed={isSelected}
-                    className="cedar-date-popover__picker-cell cedar-pressable"
+                    className="cedar-date-popover__picker-cell devand-press"
                     onClick={() => {
                       setMotionKind('zoom');
                       setDirection(-1);
@@ -591,7 +591,7 @@ export function CalendarPickerSurface({
                     data-current={isCurrent ? 'true' : undefined}
                     data-selected={isSelected ? 'true' : undefined}
                     aria-pressed={isSelected}
-                    className="cedar-date-popover__picker-cell cedar-tabular cedar-pressable"
+                    className="cedar-date-popover__picker-cell cedar-tabular devand-press"
                     onClick={() => {
                       setMotionKind('zoom');
                       setDirection(-1);
@@ -641,7 +641,7 @@ export function CalendarPickerSurface({
                       aria-current={isToday ? 'date' : undefined}
                       aria-pressed={isSelected}
                       aria-label={ariaDateLabel}
-                      className="cedar-date-popover__day cedar-tabular cedar-pressable"
+                      className="cedar-date-popover__day cedar-tabular devand-press"
                       onFocus={() => setFocusedDateIso(cell.dateIso)}
                       onKeyDown={(event) => handleDayKeyDown(event, cell.date)}
                       onClick={() => onSelectDate(cell.date)}
@@ -659,7 +659,7 @@ export function CalendarPickerSurface({
       {clearLabel && onClear ? (
         <button
           type="button"
-          className="cedar-date-popover__clear-pill cedar-pressable"
+          className="cedar-date-popover__clear-pill devand-press"
           onClick={onClear}
         >
           <CalendarOff size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -730,7 +730,7 @@ export function DatePickerPopover({
           type="button"
           data-selected={value ? 'true' : undefined}
           aria-label={value ? `${labels.triggerFallback}: ${value}` : labels.triggerFallback}
-          className={cn('cedar-picker-trigger cedar-pressable', className)}
+          className={cn('cedar-picker-trigger devand-press', className)}
         >
           {leadingIcon !== undefined ? (
             leadingIcon
@@ -752,7 +752,6 @@ export function DatePickerPopover({
         className="cedar-date-popover"
       >
         <CalendarPickerSurface
-          key={open ? `${selectedDate ? toIsoDateKey(selectedDate) : 'none'}-open` : 'closed'}
           selectedDate={selectedDate}
           today={today}
           locale={locale}

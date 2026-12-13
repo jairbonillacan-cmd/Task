@@ -91,7 +91,7 @@ const APPEARANCE_COPY: Readonly<Record<SupportedLocale, AppearanceCopy>> = {
     closeLabel: 'Cerrar apariencia',
     paletteLabels: {
       oled: 'OLED',
-      cedar: 'Cedro',
+      cedar: 'Terracota',
       graphite: 'Grafito',
       crimson: 'Carmesí',
       emerald: 'Esmeralda',
@@ -124,7 +124,7 @@ const APPEARANCE_COPY: Readonly<Record<SupportedLocale, AppearanceCopy>> = {
     closeLabel: 'Close appearance',
     paletteLabels: {
       oled: 'OLED',
-      cedar: 'Cedar',
+      cedar: 'Terracotta',
       graphite: 'Graphite',
       crimson: 'Crimson',
       emerald: 'Emerald',

@@ -704,7 +704,7 @@ export function TaskSideDock({
                 <button
                   type="button"
                   aria-label={copy.close}
-                  className="cedar-dock-close-orb cedar-pressable"
+                  className="cedar-dock-close-orb devand-press"
                   onClick={onClose}
                 >
                   <X size={18} strokeWidth={1.7} aria-hidden="true" />
@@ -712,7 +712,7 @@ export function TaskSideDock({
                 <button
                   type="submit"
                   disabled={!title.trim()}
-                  className="cedar-dock-submit-btn cedar-pressable"
+                  className="cedar-dock-submit-btn devand-press"
                 >
                   {copy.createAction}
                 </button>

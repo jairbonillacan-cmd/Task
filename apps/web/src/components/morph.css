@@ -1,55 +1,70 @@
-@keyframes cedar-radial-wave-out {
-  0% {
-    transform: scale(0.84);
-    opacity: 0.42;
-  }
-  55% {
-    transform: scale(1.06);
-    opacity: 0.18;
-  }
-  100% {
-    transform: scale(1.18);
-    opacity: 0;
-  }
+@property --cedar-radial-radius {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes cedar-radial-reveal-in {
+  from { --cedar-radial-radius: 0%; }
+  to { --cedar-radial-radius: 110%; }
+}
+
+@keyframes cedar-radial-reveal-fade {
+  0%, 30% { opacity: 1; }
+  80%, 100% { opacity: 0; }
 }
 
 @layer components {
-  /* Radial soft wash sweeping outward as floating modals/pickers open (composited transform + opacity only) */
-  .cedar-radial-reveal {
+  /* Devand UI radial-origin recipe, clipped to the moving surface. */
+  .cedar-radial-reveal,
+  .cedar-modal-content:not(.cedar-modal-content--danger)[data-state="open"]::after {
     position: absolute;
     inset: 0;
     z-index: 6;
     border-radius: inherit;
     pointer-events: none;
-    transform-origin: center center;
-    background: radial-gradient(
-      circle at center,
-      transparent 28%,
-      color-mix(in srgb, var(--bg-canvas, var(--bg-surface)) 64%, transparent) 85%
+    background-color: var(--cedar-radial-surface, var(--bg-surface));
+    mask-image: radial-gradient(
+      circle farthest-corner at var(--cedar-radial-origin, 50% 50%),
+      transparent var(--cedar-radial-radius),
+      black calc(var(--cedar-radial-radius) + 24%)
     );
-    animation: cedar-radial-wave-out 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: cedar-radial-reveal-in 500ms var(--ease-smooth-out) both,
+      cedar-radial-reveal-fade 500ms var(--ease-out) both;
+  }
+
+  .cedar-modal-content:not(.cedar-modal-content--danger)[data-state="open"]::after {
+    content: "";
+    --cedar-radial-surface: var(--bg-canvas);
   }
 
   .cedar-radial-reveal[data-origin="top-right"] {
-    transform-origin: 86% 12%;
+    --cedar-radial-origin: 94% 6%;
   }
 
   .cedar-radial-reveal[data-origin="top-left"] {
-    transform-origin: 14% 12%;
+    --cedar-radial-origin: 6% 6%;
   }
 
   .cedar-radial-reveal[data-origin="bottom-center"] {
-    transform-origin: 50% 88%;
+    --cedar-radial-origin: 50% 94%;
+  }
+
+  .cedar-radial-reveal[data-origin="anchor"] {
+    --cedar-radial-origin: var(--radix-popover-content-transform-origin, 50% 50%);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cedar-radial-reveal {
+    .cedar-radial-reveal,
+    .cedar-modal-content:not(.cedar-modal-content--danger)[data-state="open"]::after {
       display: none;
       animation: none;
     }
   }
 
-  [data-reduce-motion="true"] .cedar-radial-reveal {
+  [data-reduce-motion="true"] .cedar-radial-reveal,
+  [data-reduce-motion="true"]
+    .cedar-modal-content:not(.cedar-modal-content--danger)[data-state="open"]::after {
     display: none;
     animation: none;
   }
@@ -102,8 +117,14 @@
   .cedar-liquid-morph__veil {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 7;
     border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--cedar-dock-source-color, transparent);
+  }
+
+  [data-morph-source] {
+    opacity: 0;
     pointer-events: none;
   }
 

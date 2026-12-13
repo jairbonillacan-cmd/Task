@@ -272,7 +272,7 @@ export function SettingsView({
       try {
         const anchor = document.createElement('a');
         anchor.href = objectUrl;
-        anchor.download = `cedar-export-${formatExportDateStamp(new Date())}.json`;
+        anchor.download = `task-export-${formatExportDateStamp(new Date())}.json`;
         anchor.rel = 'noopener';
         anchor.style.display = 'none';
         document.body.append(anchor);
@@ -323,7 +323,7 @@ export function SettingsView({
       try {
         const anchor = document.createElement('a');
         anchor.href = objectUrl;
-        anchor.download = `cedar-export-${formatExportDateStamp(new Date())}.md`;
+        anchor.download = `task-export-${formatExportDateStamp(new Date())}.md`;
         anchor.rel = 'noopener';
         anchor.style.display = 'none';
         document.body.append(anchor);

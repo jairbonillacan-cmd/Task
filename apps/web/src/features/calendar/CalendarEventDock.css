@@ -23,24 +23,31 @@
   }
 
   /* Mobile BottomSheet presentation for Event / Task dock */
-  .cedar-cal-sheet {
-    max-block-size: 90dvh;
+  .cedar-sheet-content.cedar-cal-sheet {
+    max-block-size: min(90dvh, calc(var(--cedar-vvh, 100dvh) - var(--space-3)));
+    inset-block-end: var(--cedar-kb-inset, 0px);
   }
 
   .cedar-cal-sheet__header {
     align-items: center;
+    flex-shrink: 0;
   }
 
   .cedar-cal-sheet__body {
     display: flex;
     flex-direction: column;
     min-block-size: 0;
+    overflow-x: hidden;
     padding-block-end: var(--space-3);
   }
 
+  .cedar-cal-sheet__body :is(.cedar-cal-dock__form, .cedar-cal-dock__body) {
+    flex: none;
+    overflow: visible;
+  }
+
   /* Ensure Date & Time popovers layer cleanly above mobile BottomSheet */
-  .cedar-cal-dock-popover,
-  [data-radix-popper-content-wrapper]:has(.cedar-date-popover, .cedar-time-popover) {
+  .cedar-cal-dock-popover {
     z-index: calc(var(--z-modal, 60) + 1);
   }
 

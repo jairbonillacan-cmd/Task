@@ -74,6 +74,10 @@ export const MORPH_SURFACE_TRANSITION: Transition = {
   default: { duration: 0.42, ease: liquidMorphEase },
 };
 
+export function taskTitleMorphId(taskId: string): string {
+  return `cedar-task-title-${taskId}`;
+}
+
 /** Selection highlight gliding between options: signature 450ms silky slide. */
 export const SELECTION_PILL_TRANSITION: Transition = {
   layout: { duration: 0.45, ease: liquidMorphEase },
@@ -89,7 +93,7 @@ export const HOVER_HIGHLIGHT_TRANSITION: Transition = {
 export const morphSurfaceMotion = {
   initial: { opacity: 0.85 },
   animate: { opacity: 1 },
-  exit: { opacity: 0, transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } },
   transition: MORPH_SURFACE_TRANSITION,
 } as const;
 
@@ -199,20 +203,7 @@ export const morphStaggerParentRising: Variants = {
             staggerDirection: -1,
           },
         },
-  gone: () =>
-    isReduceMotionPreferred()
-      ? { opacity: 0, transition: { duration: 0.1 } }
-      : {
-          opacity: 0,
-          filter: 'blur(8px)',
-          scale: 0.96,
-          transition: {
-            opacity: { duration: 0.15, ease: [0.4, 0, 1, 1] },
-            filter: { duration: 0.16, ease: [0.4, 0, 1, 1] },
-            staggerChildren: 0.014,
-            staggerDirection: 1,
-          },
-        },
+  gone: morphStaggerParent.gone as Variants[string],
 };
 
 export const morphStaggerRisingProps = {
@@ -235,8 +226,7 @@ export const morphListItemMotion = {
 } as const;
 
 /**
- * Shared-axis horizontal slide transition (420ms emphasized liquid curve, 28px
- * travel with smooth crossfade) for stepping calendar months, weeks, or views.
+ * Keep the direction of travel visible when stepping through calendar periods.
  */
 export const sharedAxisSlideVariants: Variants = {
   enter: (direction: number) =>
@@ -244,8 +234,7 @@ export const sharedAxisSlideVariants: Variants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          x: direction * 28,
-          filter: 'blur(4px)',
+          x: direction * 16,
         },
   center: () =>
     isReduceMotionPreferred()
@@ -253,25 +242,15 @@ export const sharedAxisSlideVariants: Variants = {
       : {
           opacity: 1,
           x: 0,
-          filter: 'blur(0px)',
-          transition: {
-            duration: 0.42,
-            ease: liquidMorphEase,
-            opacity: { duration: 0.22, delay: 0.03, ease: [0.22, 1, 0.36, 1] },
-            filter: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-          },
+          transition: { duration: 0.22, ease: liquidMorphEase },
         },
   exit: (direction: number) =>
     isReduceMotionPreferred()
       ? { opacity: 0, transition: { duration: 0.1 } }
       : {
           opacity: 0,
-          x: direction * -28,
-          filter: 'blur(4px)',
-          transition: {
-            duration: 0.18,
-            ease: [0.4, 0, 1, 1],
-          },
+          x: direction * -12,
+          transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
         },
 };
 
@@ -285,8 +264,7 @@ export const sharedAxisZoomVariants: Variants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          scale: direction >= 0 ? 0.93 : 1.06,
-          filter: 'blur(5px)',
+          scale: direction >= 0 ? 0.96 : 1.04,
         },
   center: () =>
     isReduceMotionPreferred()
@@ -294,24 +272,15 @@ export const sharedAxisZoomVariants: Variants = {
       : {
           opacity: 1,
           scale: 1,
-          filter: 'blur(0px)',
-          transition: {
-            duration: 0.36,
-            ease: liquidMorphEase,
-            opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-          },
+          transition: { duration: 0.22, ease: liquidMorphEase },
         },
   exit: (direction: number) =>
     isReduceMotionPreferred()
       ? { opacity: 0, transition: { duration: 0.1 } }
       : {
           opacity: 0,
-          scale: direction >= 0 ? 1.05 : 0.94,
-          filter: 'blur(4px)',
-          transition: {
-            duration: 0.16,
-            ease: [0.4, 0, 1, 1],
-          },
+          scale: direction >= 0 ? 1.03 : 0.97,
+          transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
         },
 };
 

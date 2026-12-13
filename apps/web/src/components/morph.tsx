@@ -1,4 +1,4 @@
-import { AnimatePresence, useReducedMotionConfig } from 'motion/react';
+import { AnimatePresence, useAnimationControls, useReducedMotionConfig } from 'motion/react';
 import * as m from 'motion/react-m';
 import {
   type CSSProperties,
@@ -293,7 +293,9 @@ export function MorphLayer({
 interface LiquidTriggerSnapshot {
   readonly offsetX: number;
   readonly offsetY: number;
-  readonly initialScale: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly radius: string;
   readonly transformOrigin: string;
   readonly backgroundColor: string;
 }
@@ -301,32 +303,51 @@ interface LiquidTriggerSnapshot {
 function measureTriggerSnapshot(
   triggerEl: HTMLElement | null,
   hostEl: HTMLElement | null,
-  maxWidth: number,
+  panel: HTMLElement | null,
 ): LiquidTriggerSnapshot | null {
-  if (!triggerEl || !hostEl || typeof window === 'undefined') {
+  if (!triggerEl || !hostEl || !panel || typeof window === 'undefined') {
     return null;
   }
   const triggerRect = triggerEl.getBoundingClientRect();
   const hostRect = hostEl.getBoundingClientRect();
-  if (triggerRect.width <= 0 || triggerRect.height <= 0 || hostRect.width <= 0) {
+  if (
+    triggerRect.width <= 0 ||
+    triggerRect.height <= 0 ||
+    !panel.offsetWidth ||
+    !panel.offsetHeight
+  ) {
     return null;
   }
   const computed = window.getComputedStyle(triggerEl);
   const isRtl = window.getComputedStyle(hostEl).direction === 'rtl';
-  const targetWidth = Math.min(
-    maxWidth,
-    Math.max(280, Math.min(hostRect.width, window.innerWidth - 32)),
+  const scaleX = triggerRect.width / panel.offsetWidth;
+  const scaleY = triggerRect.height / panel.offsetHeight;
+  const sourceRadius = Math.min(
+    Number.parseFloat(computed.borderTopLeftRadius) || 0,
+    triggerRect.width / 2,
+    triggerRect.height / 2,
   );
-  const initialScale = Math.min(0.92, Math.max(0.32, triggerRect.width / targetWidth));
   const offsetX = isRtl ? triggerRect.left - hostRect.left : triggerRect.right - hostRect.right;
   const offsetY = triggerRect.top - hostRect.top;
 
   return {
     offsetX,
     offsetY,
-    initialScale,
+    scaleX,
+    scaleY,
+    radius: `${sourceRadius / scaleX}px / ${sourceRadius / scaleY}px`,
     transformOrigin: isRtl ? 'top left' : 'top right',
     backgroundColor: computed.backgroundColor || 'transparent',
+  };
+}
+
+function dockOrigin(snapshot: LiquidTriggerSnapshot | null, targetRadius: number) {
+  return {
+    x: snapshot?.offsetX ?? 0,
+    y: snapshot?.offsetY ?? 8,
+    scaleX: snapshot?.scaleX ?? 0.96,
+    scaleY: snapshot?.scaleY ?? 0.96,
+    borderRadius: snapshot?.radius ?? `${targetRadius}px / ${targetRadius}px`,
   };
 }
 
@@ -336,6 +357,8 @@ export interface LiquidMorphOverlayProps {
   readonly onClose: () => void;
   /** The exact button element the overlay blooms out of (and shrinks back into). */
   readonly triggerEl: HTMLElement | null;
+  /** Focus target if an empty-state opener disappears after saving. */
+  readonly fallbackFocusRef?: RefObject<HTMLElement | null>;
   /** Container with `position: relative` that anchors the top-right floating card. */
   readonly hostRef: RefObject<HTMLElement | null>;
   readonly ariaLabel?: string;
@@ -359,6 +382,7 @@ export function LiquidMorphOverlay({
   morphKey,
   onClose,
   triggerEl,
+  fallbackFocusRef,
   hostRef,
   ariaLabel,
   maxWidth = 400,
@@ -369,10 +393,7 @@ export function LiquidMorphOverlay({
   const reduceMotionConfig = useReducedMotionConfig();
   const isReducedMotion = Boolean(reduceMotionConfig) || isReduceMotionPreferred();
 
-  const [snapshotEntry, setSnapshotEntry] = useState<{
-    readonly key: string;
-    readonly snap: LiquidTriggerSnapshot;
-  } | null>(null);
+  const controls = useAnimationControls();
   const layerRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const lastSnapshotRef = useRef<LiquidTriggerSnapshot | null>(null);
@@ -384,77 +405,54 @@ export function LiquidMorphOverlay({
 
   useInertBackground(Boolean(open && morphKey), layerRef);
 
-  const revealDelayTimerRef = useRef<number | null>(null);
-  const transitionClearTimersRef = useRef<Set<number>>(new Set());
   const restoreFocusFrameRef = useRef<number | null>(null);
 
-  const clearPendingRevealDelay = useCallback(() => {
-    if (revealDelayTimerRef.current !== null && typeof window !== 'undefined') {
-      window.clearTimeout(revealDelayTimerRef.current);
-      revealDelayTimerRef.current = null;
-    }
-  }, []);
-
-  const revealHiddenTrigger = useCallback((el: HTMLElement | null) => {
-    if (!el || typeof window === 'undefined') {
-      return;
-    }
-    el.style.transition = 'opacity 220ms ease';
-    el.style.opacity = '';
-    el.style.pointerEvents = '';
-    const timerId = window.setTimeout(() => {
-      transitionClearTimersRef.current.delete(timerId);
-      if (hiddenTriggerRef.current !== el) {
-        el.style.transition = '';
-      }
-    }, 240);
-    transitionClearTimersRef.current.add(timerId);
+  const restoreTrigger = useCallback(() => {
+    hiddenTriggerRef.current?.removeAttribute('data-morph-source');
+    hiddenTriggerRef.current = null;
   }, []);
 
   useLayoutEffect(() => {
-    clearPendingRevealDelay();
-
     if (!open || !morphKey) {
-      if (hiddenTriggerRef.current) {
-        const el = hiddenTriggerRef.current;
-        hiddenTriggerRef.current = null;
-        if (isReducedMotion) {
-          revealHiddenTrigger(el);
-        } else {
-          revealDelayTimerRef.current = window.setTimeout(() => {
-            revealDelayTimerRef.current = null;
-            revealHiddenTrigger(el);
-          }, 140);
-        }
-      }
       return;
     }
 
     const nextSnapshot = isReducedMotion
       ? null
-      : measureTriggerSnapshot(triggerEl, hostRef.current, maxWidth);
+      : measureTriggerSnapshot(triggerEl, hostRef.current, dialogRef.current);
     lastSnapshotRef.current = nextSnapshot;
-    setSnapshotEntry(nextSnapshot ? { key: morphKey, snap: nextSnapshot } : null);
+    restoreTrigger();
 
-    if (triggerEl && nextSnapshot && !isReducedMotion) {
-      if (hiddenTriggerRef.current && hiddenTriggerRef.current !== triggerEl) {
-        revealHiddenTrigger(hiddenTriggerRef.current);
-      }
+    if (triggerEl && nextSnapshot) {
       hiddenTriggerRef.current = triggerEl;
-      triggerEl.style.transition = 'opacity 140ms ease';
-      triggerEl.style.opacity = '0';
-      triggerEl.style.pointerEvents = 'none';
+      triggerEl.setAttribute('data-morph-source', '');
     }
-  }, [
-    clearPendingRevealDelay,
-    hostRef,
-    isReducedMotion,
-    maxWidth,
-    morphKey,
-    open,
-    revealHiddenTrigger,
-    triggerEl,
-  ]);
+
+    const panel = dialogRef.current;
+    if (panel) {
+      panel.style.transformOrigin = nextSnapshot?.transformOrigin ?? 'center';
+      panel.style.setProperty(
+        '--cedar-dock-source-color',
+        nextSnapshot?.backgroundColor ?? 'transparent',
+      );
+    }
+
+    controls.set({
+      ...(isReducedMotion
+        ? { x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: targetRadius }
+        : dockOrigin(nextSnapshot, targetRadius)),
+      opacity: nextSnapshot ? 1 : 0,
+    });
+    void controls.start({
+      x: 0,
+      y: 0,
+      scaleX: 1,
+      scaleY: 1,
+      borderRadius: `${targetRadius}px / ${targetRadius}px`,
+      opacity: 1,
+      transition: { duration: isReducedMotion ? 0.12 : 0.48, ease: liquidMorphEase },
+    });
+  }, [controls, hostRef, isReducedMotion, morphKey, open, restoreTrigger, targetRadius, triggerEl]);
 
   useEffect(() => {
     const isActive = Boolean(open && morphKey);
@@ -463,14 +461,15 @@ export function LiquidMorphOverlay({
         wasOpenRef.current = false;
         const focusTarget = triggerEl ?? returnFocusElRef.current;
         returnFocusElRef.current = null;
-        if (focusTarget && typeof window !== 'undefined') {
+        if (typeof window !== 'undefined') {
           if (restoreFocusFrameRef.current !== null) {
             window.cancelAnimationFrame(restoreFocusFrameRef.current);
           }
           restoreFocusFrameRef.current = window.requestAnimationFrame(() => {
             restoreFocusFrameRef.current = null;
-            if (focusTarget.isConnected) {
-              focusTarget.focus({ preventScroll: true });
+            const target = focusTarget?.isConnected ? focusTarget : fallbackFocusRef?.current;
+            if (target?.isConnected) {
+              target.focus({ preventScroll: true });
             }
           });
         }
@@ -566,57 +565,30 @@ export function LiquidMorphOverlay({
       window.cancelAnimationFrame(initialFocusFrame);
       document.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [morphKey, open, triggerEl]);
+  }, [fallbackFocusRef, morphKey, open, triggerEl]);
 
   useEffect(() => {
-    const clearTimersSet = transitionClearTimersRef.current;
     return () => {
-      clearPendingRevealDelay();
       if (restoreFocusFrameRef.current !== null && typeof window !== 'undefined') {
         window.cancelAnimationFrame(restoreFocusFrameRef.current);
         restoreFocusFrameRef.current = null;
       }
-      if (typeof window !== 'undefined') {
-        for (const timerId of clearTimersSet) {
-          window.clearTimeout(timerId);
-        }
-      }
-      clearTimersSet.clear();
-      if (hiddenTriggerRef.current) {
-        const el = hiddenTriggerRef.current;
-        hiddenTriggerRef.current = null;
-        el.style.opacity = '';
-        el.style.pointerEvents = '';
-        el.style.transition = '';
-      }
+      restoreTrigger();
     };
-  }, [clearPendingRevealDelay]);
-
-  const activeSnap =
-    open && morphKey
-      ? snapshotEntry?.key === morphKey
-        ? snapshotEntry.snap
-        : null
-      : lastSnapshotRef.current;
+  }, [restoreTrigger]);
 
   const dialogStyle: CSSProperties = {
-    transformOrigin: activeSnap?.transformOrigin ?? 'top right',
     ...(maxWidth !== 400 ? { width: `min(${maxWidth}px, calc(100vw - 2rem))` } : {}),
     ...(targetRadius !== 38 ? { borderRadius: targetRadius } : {}),
   };
 
-  const hasVeilTint =
-    !isReducedMotion &&
-    activeSnap !== null &&
-    activeSnap.backgroundColor !== 'transparent' &&
-    activeSnap.backgroundColor !== 'rgba(0, 0, 0, 0)';
-
   return (
     <AnimatePresence
+      custom={lastSnapshotRef}
       onExitComplete={() => {
         if (!open) {
           lastSnapshotRef.current = null;
-          setSnapshotEntry(null);
+          restoreTrigger();
         }
       }}
     >
@@ -646,91 +618,39 @@ export function LiquidMorphOverlay({
                 ? `cedar-dock-morph cedar-dock-morph--floating cedar-liquid-morph ${className}`
                 : 'cedar-dock-morph cedar-dock-morph--floating cedar-liquid-morph'
             }
-            initial={
-              isReducedMotion
-                ? { opacity: 0 }
-                : activeSnap
-                  ? {
-                      x: activeSnap.offsetX,
-                      y: activeSnap.offsetY,
-                      scale: activeSnap.initialScale,
-                      opacity: 0,
-                      filter: 'blur(8px)',
-                    }
-                  : { opacity: 0, scale: 0.95, filter: 'blur(8px)' }
-            }
-            animate={
-              isReducedMotion
-                ? { opacity: 1, transition: { duration: 0.12 } }
-                : activeSnap
-                  ? {
-                      x: 0,
-                      y: 0,
-                      scale: 1,
-                      opacity: 1,
-                      filter: 'blur(0px)',
-                      transition: {
-                        duration: 0.42,
-                        ease: liquidMorphEase,
-                        opacity: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-                        filter: { duration: 0.32, ease: liquidMorphEase },
-                      },
-                    }
+            initial={false}
+            animate={controls}
+            exit="close"
+            variants={{
+              close: (snapshot: RefObject<LiquidTriggerSnapshot | null>) =>
+                isReducedMotion
+                  ? { opacity: 0, transition: { duration: 0.1 } }
                   : {
-                      opacity: 1,
-                      scale: 1,
-                      filter: 'blur(0px)',
-                      transition: {
-                        duration: 0.34,
-                        ease: liquidMorphEase,
-                        opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-                      },
-                    }
-            }
-            exit={
-              isReducedMotion
-                ? { opacity: 0, transition: { duration: 0.1 } }
-                : activeSnap
-                  ? {
-                      x: activeSnap.offsetX,
-                      y: activeSnap.offsetY,
-                      scale: activeSnap.initialScale,
+                      ...dockOrigin(snapshot.current, targetRadius),
                       opacity: 0,
-                      filter: 'blur(6px)',
-                      transition: {
-                        duration: 0.28,
-                        ease: liquidMorphEase,
-                        opacity: { duration: 0.18, ease: [0.4, 0, 1, 1] },
-                      },
-                    }
-                  : {
-                      opacity: 0,
-                      scale: 0.96,
-                      filter: 'blur(6px)',
-                      transition: { duration: 0.18, ease: [0.4, 0, 1, 1] },
-                    }
-            }
+                      transition: { duration: 0.28, ease: liquidMorphEase },
+                    },
+            }}
           >
-            {hasVeilTint && activeSnap ? (
+            {!isReducedMotion ? (
               <m.span
                 aria-hidden="true"
                 className="cedar-liquid-morph__veil"
-                style={{ backgroundColor: activeSnap.backgroundColor }}
-                initial={{ opacity: 0.55 }}
+                initial={{ opacity: 1 }}
                 animate={{
                   opacity: 0,
-                  transition: { duration: 0.22, delay: 0.04, ease: 'easeOut' },
+                  transition: { duration: 0.24, ease: 'easeOut' },
                 }}
                 exit={{
-                  opacity: 0.45,
-                  transition: { duration: 0.18, ease: 'easeIn' },
+                  opacity: 1,
+                  transition: { duration: 0.22, ease: 'easeOut' },
                 }}
               />
             ) : null}
 
             <div className="cedar-dock-morph__content cedar-liquid-morph__body">
               {children}
-              {!isReducedMotion ? <RadialReveal delay={0.08} origin="top-right" /> : null}
+              {!isReducedMotion ? <RadialReveal delay={0.07} origin="top-right" /> : null}
             </div>
           </m.div>
         </div>
@@ -741,7 +661,7 @@ export function LiquidMorphOverlay({
 
 export interface RadialRevealProps {
   readonly delay?: number;
-  readonly origin?: 'center' | 'top-right' | 'top-left' | 'bottom-center';
+  readonly origin?: 'center' | 'top-right' | 'top-left' | 'bottom-center' | 'anchor';
   readonly className?: string;
 }
 
@@ -760,15 +680,6 @@ export function RadialReveal({
     (typeof document !== 'undefined' && document.documentElement.dataset.reduceMotion === 'true');
   const [done, setDone] = useState(isReducedMotion);
 
-  useEffect(() => {
-    if (isReducedMotion) {
-      setDone(true);
-      return undefined;
-    }
-    const timer = window.setTimeout(() => setDone(true), Math.round((delay + 0.4) * 1000));
-    return () => window.clearTimeout(timer);
-  }, [delay, isReducedMotion]);
-
   if (done || isReducedMotion) {
     return null;
   }
@@ -779,6 +690,7 @@ export function RadialReveal({
       data-origin={origin}
       className={className ? `cedar-radial-reveal ${className}` : 'cedar-radial-reveal'}
       style={{ animationDelay: `${delay}s` }}
+      onAnimationEnd={() => setDone(true)}
     />
   );
 }

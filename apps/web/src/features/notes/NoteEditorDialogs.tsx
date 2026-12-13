@@ -1,7 +1,7 @@
 import { type SupportedLocale, formatStorageBytes } from '@cedar/i18n';
 import { Button, ModalDialog } from '@cedar/ui';
 import { Copy, FilePlus2, Image as ImageIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import type { WorkspaceAttachment } from './useNotesWorkspace';
 
 export interface NoteEditorDialogsCopy {
@@ -46,6 +46,18 @@ export function NoteEditorDialogs({
   onDismissConflict,
   copy,
 }: NoteEditorDialogsProps): ReactNode {
+  const lastAttachment = useRef(previewAttachment);
+  const lastConflict = useRef(conflictCopyBody);
+  useLayoutEffect(() => {
+    if (previewAttachment) {
+      lastAttachment.current = previewAttachment;
+    }
+    if (conflictCopyBody) {
+      lastConflict.current = conflictCopyBody;
+    }
+  }, [conflictCopyBody, previewAttachment]);
+  const attachment = previewAttachment ?? lastAttachment.current;
+
   return (
     <>
       <ModalDialog
@@ -56,13 +68,11 @@ export function NoteEditorDialogs({
           }
         }}
         size="lg"
-        title={previewAttachment?.fileName ?? ''}
-        description={
-          previewAttachment ? formatStorageBytes(previewAttachment.sizeBytes, locale) : undefined
-        }
+        title={attachment?.fileName ?? ''}
+        description={attachment ? formatStorageBytes(attachment.sizeBytes, locale) : undefined}
         closeLabel={closeLabel}
       >
-        {previewAttachment?.kind === 'image' && previewAttachment.contentUrl ? (
+        {attachment?.kind === 'image' && attachment.contentUrl ? (
           previewImageError ? (
             <output className="cedar-notes-editor__preview-fallback">
               <ImageIcon size={24} strokeWidth={1.5} aria-hidden="true" />
@@ -70,8 +80,7 @@ export function NoteEditorDialogs({
                 {copy.imagePreviewErrorTitle}
               </p>
               <p className="cedar-notes-editor__preview-pdf-meta">
-                {previewAttachment.fileName} ·{' '}
-                {formatStorageBytes(previewAttachment.sizeBytes, locale)}
+                {attachment.fileName} · {formatStorageBytes(attachment.sizeBytes, locale)}
               </p>
               <Button variant="secondary" size="sm" onClick={() => onPreviewImageError(false)}>
                 {copy.imagePreviewRetry}
@@ -79,23 +88,22 @@ export function NoteEditorDialogs({
             </output>
           ) : (
             <img
-              src={previewAttachment.contentUrl}
-              alt={previewAttachment.fileName}
-              width={previewAttachment.widthPx ?? 800}
-              height={previewAttachment.heightPx ?? 600}
+              src={attachment.contentUrl}
+              alt={attachment.fileName}
+              width={attachment.widthPx ?? 800}
+              height={attachment.heightPx ?? 600}
               decoding="async"
               className="cedar-notes-editor__preview-img"
               onError={() => onPreviewImageError(true)}
             />
           )
-        ) : previewAttachment?.kind === 'pdf' && previewAttachment.contentUrl ? (
+        ) : attachment?.kind === 'pdf' && attachment.contentUrl ? (
           <div className="cedar-notes-editor__preview-pdf">
             <p className="cedar-notes-editor__preview-pdf-meta">
-              {previewAttachment.fileName} ·{' '}
-              {formatStorageBytes(previewAttachment.sizeBytes, locale)}
+              {attachment.fileName} · {formatStorageBytes(attachment.sizeBytes, locale)}
             </p>
             <a
-              href={previewAttachment.contentUrl}
+              href={attachment.contentUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="cedar-notes-editor__preview-link"
@@ -116,7 +124,7 @@ export function NoteEditorDialogs({
       >
         <div className="cedar-conflict-dialog">
           <pre className="cedar-conflict-dialog__body cedar-scroll-contain">
-            {conflictCopyBody ?? ''}
+            {conflictCopyBody ?? lastConflict.current ?? ''}
           </pre>
           <div className="cedar-conflict-dialog__actions">
             <Button

@@ -35,9 +35,9 @@ function RollingDigits({ value }: { readonly value: string }): ReactNode {
         <m.span
           key={value}
           className="cedar-rolling-digits__value"
-          initial={{ y: '55%', opacity: 0, filter: 'blur(3px)' }}
-          animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
-          exit={{ y: '-55%', opacity: 0, filter: 'blur(3px)' }}
+          initial={{ y: '40%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-40%', opacity: 0 }}
           transition={{ type: 'spring', stiffness: 520, damping: 38 }}
         >
           {value}
@@ -519,7 +519,7 @@ export function TimePickerPopover({
               : (ariaLabel ??
                 (value ? `${labels.triggerFallback}: ${value}` : labels.triggerFallback))
           }
-          className={cn('cedar-picker-trigger cedar-pressable', className)}
+          className={cn('cedar-picker-trigger devand-press', className)}
         >
           {leadingIcon !== undefined ? (
             leadingIcon
@@ -543,7 +543,7 @@ export function TimePickerPopover({
         className="cedar-time-popover"
       >
         <div className="cedar-time-popover__surface">
-          <RadialReveal delay={0.04} origin="center" />
+          <RadialReveal delay={0.04} origin="anchor" />
 
           {/* Giant 40px tabular-nums hour : minute tactile spinbuttons with gliding SelectionPill */}
           <LayoutGroup id={`${pillScope}-readout`}>
@@ -557,7 +557,7 @@ export function TimePickerPopover({
                 aria-valuenow={hour24}
                 aria-valuetext={labels.formatHourValue(hour24)}
                 data-active={dialMode === 'hour' ? 'true' : undefined}
-                className="cedar-time-popover__chip-btn cedar-pressable"
+                className="cedar-time-popover__chip-btn devand-press"
                 onFocus={() => {
                   clearAutoAdvance();
                   setDialMode('hour');
@@ -585,7 +585,7 @@ export function TimePickerPopover({
                 aria-valuenow={minute}
                 aria-valuetext={labels.formatMinuteValue(minute)}
                 data-active={dialMode === 'minute' ? 'true' : undefined}
-                className="cedar-time-popover__chip-btn cedar-pressable"
+                className="cedar-time-popover__chip-btn devand-press"
                 onFocus={() => {
                   clearAutoAdvance();
                   setDialMode('minute');
@@ -741,7 +741,7 @@ export function TimePickerPopover({
                     type="button"
                     aria-pressed={selected}
                     data-selected={selected ? 'true' : undefined}
-                    className="cedar-time-popover__period-btn cedar-pressable"
+                    className="cedar-time-popover__period-btn devand-press"
                     onClick={() => toggleMeridiem(pm)}
                   >
                     {selected ? <SelectionPill layoutId="meridiem-pill" radius={16} /> : null}
@@ -756,7 +756,7 @@ export function TimePickerPopover({
             {value ? (
               <button
                 type="button"
-                className="cedar-time-popover__clear-btn cedar-pressable"
+                className="cedar-time-popover__clear-btn devand-press"
                 onClick={() => {
                   onChange('');
                   setOpen(false);
@@ -768,7 +768,7 @@ export function TimePickerPopover({
             ) : null}
             <button
               type="button"
-              className="cedar-time-popover__done-btn cedar-pressable"
+              className="cedar-time-popover__done-btn devand-press"
               onClick={() => {
                 if (!value) {
                   onChange(formatTime24(hour24, minute));

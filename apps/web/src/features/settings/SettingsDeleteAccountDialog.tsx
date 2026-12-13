@@ -111,6 +111,7 @@ export function SettingsDeleteAccountDialog({
       title={copy.modalTitle}
       description={copy.modalDescription}
       size="sm"
+      className="cedar-modal-content--danger"
       closeLabel={t('common.close')}
       dismissible={!isDeletingAccount}
       footer={

@@ -1,4 +1,5 @@
 @import "@cedar/ui/styles/index.css";
+@import "./devand-ui.css";
 
 /* WOFF2-only Latin faces with explicit unicode-range: avoids legacy .woff bloat
    and prevents the latin-ext-first waterfall RTT on Spanish/English copy. */

@@ -200,13 +200,13 @@ export default function TaskDetailRichNoteEditor({
             <button
               type="button"
               aria-label={`${copy.textStyleLabel ?? copy.blockLabels.paragraph}: ${copy.blockLabels[miniToolbarState.block]}`}
-              className="cedar-note-toolbar__format-trigger cedar-pressable"
+              className="cedar-note-toolbar__format-trigger devand-press"
             >
               <span>{copy.blockLabels[miniToolbarState.block]}</span>
               <ChevronDown size={13} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent align="start" className="cedar-task-inspector__popup">
             <DropdownMenuItem
               icon={<Type size={14} strokeWidth={1.5} />}
               onSelect={() => miniEditor?.chain().focus().setParagraph().run()}

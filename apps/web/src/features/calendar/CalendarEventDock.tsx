@@ -32,11 +32,13 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { RadialReveal, SelectionPill } from '../../components/morph';
+import { liquidMorphEase } from '../../components/morph-motion';
 import { isEscapeOwnedByLayerAbove } from '../../lib/escape-layer';
 import { buildPath, useOptionalRouter } from '../../lib/router';
 import {
@@ -120,7 +122,7 @@ function IsoDatePickerPopover({
           data-selected="true"
           data-date={value}
           aria-label={`${labels.dateLabel}: ${friendlyValue}`}
-          className="cedar-cal-dock__tile cedar-pressable"
+          className="cedar-cal-dock__tile devand-press"
         >
           <CalendarIcon size={14} strokeWidth={1.5} aria-hidden="true" />
           <span className="cedar-tabular">{friendlyValue}</span>
@@ -533,7 +535,7 @@ function CalendarEventFormBody({
               type="button"
               role="switch"
               aria-checked={draft.allDay}
-              className="cedar-cal-dock__allday-switch cedar-pressable"
+              className="cedar-cal-dock__allday-switch devand-press"
               onClick={() => setDraft((prev) => ({ ...prev, allDay: !prev.allDay }))}
             >
               <span className="cedar-cal-dock__allday-label">{copy.allDayLabel}</span>
@@ -765,7 +767,7 @@ function CalendarEventFormBody({
         <button
           type="submit"
           disabled={!draft.title.trim()}
-          className="cedar-cal-dock__submit cedar-pressable"
+          className="cedar-cal-dock__submit devand-press"
         >
           {mode === 'edit' ? copy.saveAction : copy.createAction}
         </button>
@@ -860,7 +862,7 @@ function CalendarTaskDockBody({
 
         <button
           type="button"
-          className="cedar-cal-dock__submit cedar-pressable"
+          className="cedar-cal-dock__submit devand-press"
           onClick={() => onToggleTaskDone(activeTask.id)}
         >
           {activeTask.task.status === 'done' ? copy.markPending : copy.markDone}
@@ -995,9 +997,17 @@ export const CalendarEventDock = memo(function CalendarEventDock({
       />
     ) : null;
 
+  const sheetContentRef = useRef({ heading: dockHeading, isTaskMode, body: dockContentBody });
+  useLayoutEffect(() => {
+    if (dock !== null && isNarrowViewport) {
+      sheetContentRef.current = { heading: dockHeading, isTaskMode, body: dockContentBody };
+    }
+  }, [dock, dockContentBody, dockHeading, isNarrowViewport, isTaskMode]);
+
   // Mobile / Narrow Viewports (< 60rem): render inside @cedar/ui BottomSheet
   // (provides backdrop scrim, focus trap, Escape dismiss, and drag-to-dismiss)
   if (isNarrowViewport) {
+    const retainedSheet = dock === null ? sheetContentRef.current : null;
     return (
       <BottomSheetRoot
         open={dock !== null}
@@ -1029,7 +1039,7 @@ export const CalendarEventDock = memo(function CalendarEventDock({
         >
           <BottomSheetHeader className="cedar-cal-sheet__header">
             <div className="cedar-sheet-heading-group">
-              {isTaskMode ? (
+              {(retainedSheet?.isTaskMode ?? isTaskMode) ? (
                 <span className="cedar-cal-dock__task-pill">{copy.taskBadge}</span>
               ) : null}
               <BottomSheetTitle
@@ -1037,7 +1047,7 @@ export const CalendarEventDock = memo(function CalendarEventDock({
                 tabIndex={-1}
                 className="cedar-cal-dock__title"
               >
-                {dockHeading}
+                {retainedSheet?.heading ?? dockHeading}
               </BottomSheetTitle>
             </div>
             <BottomSheetClose asChild>
@@ -1046,7 +1056,9 @@ export const CalendarEventDock = memo(function CalendarEventDock({
               </button>
             </BottomSheetClose>
           </BottomSheetHeader>
-          <BottomSheetBody className="cedar-cal-sheet__body">{dockContentBody}</BottomSheetBody>
+          <BottomSheetBody className="cedar-cal-sheet__body">
+            {retainedSheet?.body ?? dockContentBody}
+          </BottomSheetBody>
         </BottomSheetContent>
       </BottomSheetRoot>
     );
@@ -1061,14 +1073,15 @@ export const CalendarEventDock = memo(function CalendarEventDock({
           aria-label={dockHeading}
           className="cedar-cal-layout__dock"
           data-open="true"
-          initial={isReducedMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
+          initial={isReducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.96 }}
           animate={
             isReducedMotion
               ? { opacity: 1, transition: { duration: 0.12 } }
               : {
                   opacity: 1,
                   x: 0,
-                  transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                  scale: 1,
+                  transition: { duration: 0.36, ease: liquidMorphEase },
                 }
           }
           exit={
@@ -1077,7 +1090,8 @@ export const CalendarEventDock = memo(function CalendarEventDock({
               : {
                   opacity: 0,
                   x: 16,
-                  transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
+                  scale: 0.98,
+                  transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
                 }
           }
         >

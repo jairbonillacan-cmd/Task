@@ -3,7 +3,7 @@ import type { SupportedLocale, TranslateFn, TranslationKey } from '@cedar/i18n';
 import { Button, Input } from '@cedar/ui';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Globe, Moon, Sun, X } from 'lucide-react';
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { CedarMark } from '../../components/CedarMark';
+import { TaskMark } from '../../components/TaskMark';
 import { useAuthState } from '../../lib/auth-context';
 import { appEnv } from '../../lib/env';
 import { useI18n } from '../../lib/i18n';
@@ -402,7 +402,7 @@ export function AuthScreen({
 
         <header className="cedar-auth__header">
           <div className="cedar-auth__logo" aria-hidden="true">
-            <CedarMark size={26} />
+            <TaskMark size={26} />
           </div>
           <h1 id="cedar-auth-heading" className="cedar-auth__title">
             {isLogin ? t('auth.signIn') : t('auth.signUp')}

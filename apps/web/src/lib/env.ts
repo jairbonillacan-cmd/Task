@@ -1,4 +1,6 @@
-export const DEFAULT_APP_NAME = 'Cedar';
+import { DEFAULT_APP_NAME } from './brand';
+
+export { DEFAULT_APP_NAME } from './brand';
 export const DEFAULT_API_URL = 'http://localhost:8787';
 
 const SAME_ORIGIN_API_VALUE = 'same-origin';

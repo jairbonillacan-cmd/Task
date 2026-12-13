@@ -1,6 +1,6 @@
-# cedar-workspace
+# Task
 
-Internal TypeScript monorepo workspace.
+Workspace for notes, tasks, and calendar.
 
 ## Structure
 

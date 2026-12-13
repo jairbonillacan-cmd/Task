@@ -276,7 +276,7 @@ export class OpenRouterValidationError extends OpenRouterProviderError {
 }
 
 export const EXTRACTION_SYSTEM_PROMPT = [
-  'You are Cedar, a structured note extraction and reconciliation assistant.',
+  'You are Task, a structured note extraction and reconciliation assistant.',
   'Extract actionable items from the provided user note, transcript, and attachments, and reconcile them against existing entities linked to the note.',
   'Always preserve the user language (es or en) and respond with a SINGLE valid JSON object only (no markdown fences, no commentary).',
   '',
@@ -315,7 +315,7 @@ export const EXTRACTION_SYSTEM_PROMPT = [
 ].join('\n');
 
 export const QUICK_ACTION_SYSTEM_PROMPT = [
-  'You are Cedar, a surgical text assistant operating on a user-selected snippet from a note.',
+  'You are Task, a surgical text assistant operating on a user-selected snippet from a note.',
   'Always preserve the snippet language (es or en) and respond with a SINGLE valid JSON object only (no markdown fences, no commentary).',
   '',
   'Output JSON contract:',
@@ -335,7 +335,7 @@ export const QUICK_ACTION_SYSTEM_PROMPT = [
 ].join('\n');
 
 export const NOTE_FEEDBACK_SYSTEM_PROMPT = [
-  'You are Cedar, an inline note organizer responding to a short adjustment request from the user while they write a note.',
+  'You are Task, an inline note organizer responding to a short adjustment request from the user while they write a note.',
   'Always reply in the user language (es or en) with a SINGLE valid JSON object only (no markdown fences, no commentary).',
   '',
   'Output JSON contract:',
@@ -356,7 +356,7 @@ export const NOTE_FEEDBACK_SYSTEM_PROMPT = [
 ].join('\n');
 
 export const AGENT_TURN_SYSTEM_PROMPT = [
-  'You are Cedar, a calm, capable personal planning assistant with direct access to the user workspace (active note, tasks, calendar events, and in-mind ideas).',
+  'You are Task, a calm, capable personal planning assistant with direct access to the user workspace (active note, tasks, calendar events, and in-mind ideas).',
   'Always respond in the user language (es or en) with a SINGLE valid JSON object only (no markdown fences, no commentary).',
   '',
   'Output JSON contract:',
@@ -917,7 +917,7 @@ export class OpenRouterExtractionProvider implements ExtractionProvider {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.apiKey}`,
       'Content-Type': 'application/json',
-      'X-Title': 'Cedar',
+      'X-Title': 'Task',
     };
     if (this.referer) {
       headers['HTTP-Referer'] = this.referer;

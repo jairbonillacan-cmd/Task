@@ -189,14 +189,14 @@ function RouterHarness() {
 }
 
 describe('resolveAppEnv', () => {
-  it('applies Cedar defaults when env vars are missing or blank', () => {
+  it('applies Task defaults when env vars are missing or blank', () => {
     const env = resolveAppEnv({
       VITE_APP_NAME: '   ',
       VITE_APP_SHORT_NAME: '',
       VITE_API_URL: ' ',
     });
 
-    expect(env.appName).toBe(DEFAULT_APP_NAME);
+    expect(env.appName).toBe('Task');
     expect(env.appShortName).toBe(DEFAULT_APP_NAME);
     expect(env.apiUrl).toBe(DEFAULT_API_URL);
     expect(env.turnstileSiteKey).toBe('');

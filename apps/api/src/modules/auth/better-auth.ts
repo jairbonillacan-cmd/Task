@@ -46,7 +46,7 @@ export function createAuth(env: AppEnv) {
       : undefined;
 
   return betterAuth({
-    appName: 'Cedar',
+    appName: 'Task',
     secret,
     baseURL,
     basePath: '/api/auth',

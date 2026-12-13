@@ -806,7 +806,7 @@ describe('Account Data Export & Cascade Account Deletion (ADR-005)', () => {
 
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(res.headers.get('content-disposition')).toBe('attachment; filename="cedar-export.json"');
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="task-export.json"');
 
     const rawText = await res.text();
     const rawJson: unknown = JSON.parse(rawText);

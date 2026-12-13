@@ -168,19 +168,6 @@ const viewSwitchVariants: Variants = {
         },
 };
 
-const periodSlideVariants: Variants = {
-  ...sharedAxisSlideVariants,
-  exit: (direction: number) =>
-    isReduceMotionPreferred()
-      ? { opacity: 0, transition: { duration: 0.08 } }
-      : {
-          opacity: 0,
-          x: direction * -24,
-          filter: 'blur(4px)',
-          transition: { duration: 0.12, ease: [0.4, 0, 1, 1] },
-        },
-};
-
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -1369,7 +1356,7 @@ export function CalendarWorkspace({
     viewMode === 'agenda'
       ? `agenda-${weekDays[0]?.dateIso ?? anchorDateIso}`
       : `${viewMode}-${visibleDays[0]?.dateIso ?? anchorDateIso}`;
-  const stageVariants = transitionKind === 'view' ? viewSwitchVariants : periodSlideVariants;
+  const stageVariants = transitionKind === 'view' ? viewSwitchVariants : sharedAxisSlideVariants;
 
   const renderOverdueStrip = (): ReactNode => {
     if (!showTasks || overdueTasks.length === 0) {
@@ -1452,7 +1439,7 @@ export function CalendarWorkspace({
               const periodTriggerButton = (
                 <button
                   type="button"
-                  className="cedar-cal-topbar__period cedar-tabular cedar-pressable"
+                  className="cedar-cal-topbar__period cedar-tabular devand-press"
                   data-testid="calendar-period-label"
                   aria-label={monthHeading}
                   aria-haspopup="dialog"
@@ -1495,7 +1482,7 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 aria-label={copy.prevPeriod}
-                className="cedar-cal-stepper__btn cedar-pressable"
+                className="cedar-cal-stepper__btn devand-press"
                 onClick={() => handleStepPeriod(-1)}
               >
                 <ChevronLeft size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -1503,7 +1490,7 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 data-active={anchorDateIso === todayIso ? 'true' : undefined}
-                className="cedar-cal-stepper__today cedar-pressable"
+                className="cedar-cal-stepper__today devand-press"
                 onClick={handleJumpToday}
               >
                 {copy.goToday}
@@ -1511,7 +1498,7 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 aria-label={copy.nextPeriod}
-                className="cedar-cal-stepper__btn cedar-pressable"
+                className="cedar-cal-stepper__btn devand-press"
                 onClick={() => handleStepPeriod(1)}
               >
                 <ChevronRight size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -1595,7 +1582,7 @@ export function CalendarWorkspace({
               type="button"
               aria-label={copy.newEvent}
               aria-expanded={dock?.mode === 'create'}
-              className="cedar-cal-add-btn cedar-pressable"
+              className="cedar-cal-add-btn devand-press"
               onPointerEnter={() => void loadCalendarEventDock()}
               onFocus={() => void loadCalendarEventDock()}
               onClick={handleQuickAddClick}

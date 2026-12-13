@@ -45,8 +45,8 @@ import {
 import { type AppRoute, Link } from '../lib/router';
 import { isEditableElement, isRecord } from '../lib/runtime-utils';
 import { useNavStyle } from '../lib/theme';
-import { CedarMark } from './CedarMark';
 import type { NotificationsRemoteSnapshot } from './NotificationsPopover';
+import { TaskMark } from './TaskMark';
 import { MORPH_SURFACE_TRANSITION } from './morph-motion';
 import './AppShell.css';
 
@@ -1109,7 +1109,7 @@ export function AppShell({ children, appName, className }: AppShellProps): React
                   aria-label={resolvedAppName}
                   data-tooltip={sidebarCollapsed ? resolvedAppName : undefined}
                 >
-                  <CedarMark size={18} />
+                  <TaskMark size={20} />
                 </Link>
 
                 <div className="cedar-shell__utility-actions">
@@ -1175,7 +1175,12 @@ export function AppShell({ children, appName, className }: AppShellProps): React
                 aria-label={resolvedAppName}
                 data-tooltip={resolvedAppName}
               >
-                <CedarMark size={isCompactRail ? 18 : 22} />
+                <TaskMark size={isCompactRail ? 20 : 24} />
+                {!isCompactRail ? (
+                  <span className="cedar-shell__orb-wordmark" translate="no">
+                    {resolvedAppName}
+                  </span>
+                ) : null}
               </Link>
 
               <nav aria-label={copy.primaryNavLabel} className="cedar-shell__orb-nav">

@@ -47,9 +47,11 @@ import {
 import { RollingNumber } from '../components/RollingNumber';
 import { LiquidMorphOverlay } from '../components/morph';
 import {
+  MORPH_SPRING,
   isReduceMotionPreferred,
   liquidMorphEase,
   morphListItemMotion,
+  taskTitleMorphId,
 } from '../components/morph-motion';
 import '../features/notes/TaskCards.css';
 import '../features/notes/TasksRoute.css';
@@ -98,11 +100,11 @@ const LazyTaskDetailModal = lazy(() =>
   })),
 );
 
-const LazyTaskSideDock = lazy(() =>
+const loadTaskSideDock = () =>
   import('../features/notes/TaskSideDock').then((module) => ({
     default: module.TaskSideDock,
-  })),
-);
+  }));
+const LazyTaskSideDock = lazy(loadTaskSideDock);
 
 let cachedTaskRowMenu: ComponentType<TaskRowMenuProps> | null = null;
 let taskRowMenuPromise: Promise<{ default: ComponentType<TaskRowMenuProps> }> | null = null;
@@ -591,7 +593,13 @@ const TasksRouteCard = memo(function TasksRouteCard({
               )}
               onClick={() => onOpenTaskDetail(task.id)}
             >
-              {task.title}
+              <m.span
+                className="cedar-task-card__title-text"
+                layoutId={isReducedMotion ? undefined : taskTitleMorphId(task.id)}
+                transition={MORPH_SPRING}
+              >
+                {task.title}
+              </m.span>
             </button>
           </div>
           <div className="cedar-task-row__end-controls">
@@ -847,6 +855,7 @@ function TasksRouteView(): ReactNode {
   const tasksMainRef = useRef<HTMLDivElement | null>(null);
   const archivedBtnRef = useRef<HTMLButtonElement | null>(null);
   const filtersBtnRef = useRef<HTMLButtonElement | null>(null);
+  const createOriginRef = useRef<HTMLButtonElement | null>(null);
   const createBtnRef = useRef<HTMLButtonElement | null>(null);
   const activeDockTriggerEl =
     activeDock === 'archived'
@@ -854,7 +863,7 @@ function TasksRouteView(): ReactNode {
       : activeDock === 'filters'
         ? filtersBtnRef.current
         : activeDock === 'create'
-          ? createBtnRef.current
+          ? createOriginRef.current
           : null;
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [hasOpenedDetail, setHasOpenedDetail] = useState(false);
@@ -941,6 +950,7 @@ function TasksRouteView(): ReactNode {
       return;
     }
     handledNewQueryRef.current = router.query;
+    createOriginRef.current = null;
     setActiveDock('create');
     const nextQuery = new URLSearchParams(router.query);
     nextQuery.delete('new');
@@ -1938,6 +1948,7 @@ function TasksRouteView(): ReactNode {
             setAddingBoardColKey(firstCol.key);
             setBoardQuickAddDraft('');
           } else {
+            createOriginRef.current = null;
             setActiveDock('create');
           }
         }
@@ -2126,11 +2137,11 @@ function TasksRouteView(): ReactNode {
               aria-pressed={viewMode === 'in_mind'}
               data-active={viewMode === 'in_mind' ? 'true' : undefined}
               data-testid="tasks-in-mind-toggle"
-              className="cedar-route-view__in-mind-toggle cedar-pressable"
+              className="cedar-route-view__in-mind-toggle devand-press"
               onClick={() => switchViewMode(viewMode === 'in_mind' ? 'list' : 'in_mind')}
             >
               <Lightbulb size={15} strokeWidth={1.5} aria-hidden="true" />
-              <span>{copy.inMind}</span>
+              <span className="cedar-route-view__in-mind-label">{copy.inMind}</span>
               {inMindItems.length > 0 ? (
                 <span className="cedar-route-view__in-mind-count cedar-tabular">
                   {inMindItems.length}
@@ -2143,7 +2154,7 @@ function TasksRouteView(): ReactNode {
               aria-label={viewMode === 'list' ? copy.switchToBoard : copy.switchToList}
               aria-pressed={viewMode === 'board'}
               data-active={viewMode === 'board' ? 'true' : undefined}
-              className="cedar-tasks-panel__icon-action cedar-pressable"
+              className="cedar-tasks-panel__icon-action devand-press"
               onClick={() => switchViewMode(viewMode === 'list' ? 'board' : 'list')}
             >
               {viewMode === 'list' ? (
@@ -2159,7 +2170,8 @@ function TasksRouteView(): ReactNode {
               aria-label={copy.archived}
               aria-expanded={activeDock === 'archived'}
               data-active={activeDock === 'archived' ? 'true' : undefined}
-              className="cedar-tasks-panel__icon-action cedar-pressable"
+              className="cedar-tasks-panel__icon-action devand-press"
+              onPointerEnter={() => void loadTaskSideDock()}
               onClick={() => setActiveDock((curr) => (curr === 'archived' ? null : 'archived'))}
             >
               <Archive size={16} strokeWidth={1.5} aria-hidden="true" />
@@ -2171,7 +2183,8 @@ function TasksRouteView(): ReactNode {
               aria-label={copy.filters}
               aria-expanded={activeDock === 'filters'}
               data-active={activeDock === 'filters' || hasCustomFilters ? 'true' : undefined}
-              className="cedar-tasks-panel__icon-action cedar-pressable"
+              className="cedar-tasks-panel__icon-action devand-press"
+              onPointerEnter={() => void loadTaskSideDock()}
               onClick={() => setActiveDock((curr) => (curr === 'filters' ? null : 'filters'))}
             >
               <ListFilter size={16} strokeWidth={1.55} aria-hidden="true" />
@@ -2185,10 +2198,15 @@ function TasksRouteView(): ReactNode {
               type="button"
               aria-label={copy.newTask}
               aria-expanded={activeDock === 'create'}
-              className="cedar-tasks-panel__add-btn cedar-pressable"
-              onClick={() => setActiveDock((curr) => (curr === 'create' ? null : 'create'))}
+              className="cedar-tasks-panel__add-btn devand-primary-pill"
+              onPointerEnter={() => void loadTaskSideDock()}
+              onClick={(event) => {
+                createOriginRef.current = event.currentTarget;
+                setActiveDock((curr) => (curr === 'create' ? null : 'create'));
+              }}
             >
               <Plus size={16} strokeWidth={1.85} aria-hidden="true" />
+              <span className="cedar-tasks-topbar__create-label">{copy.newTask}</span>
             </button>
           </div>
         </header>
@@ -2228,7 +2246,7 @@ function TasksRouteView(): ReactNode {
                     aria-pressed={isSelected}
                     data-scope={scope.value}
                     data-active={isSelected ? 'true' : undefined}
-                    className="cedar-tasks-scope-pill cedar-pressable"
+                    className="cedar-tasks-scope-pill devand-press"
                     onClick={() => setDateScope(scope.value)}
                   >
                     <span>{scope.label}</span>
@@ -2577,7 +2595,10 @@ function TasksRouteView(): ReactNode {
                   type="button"
                   style={{ '--stagger-index': 2 } as StaggerStyle}
                   className="cedar-quiet-empty__cta cedar-spring-pop cedar-pressable"
-                  onClick={() => setActiveDock('create')}
+                  onClick={(event) => {
+                    createOriginRef.current = event.currentTarget;
+                    setActiveDock('create');
+                  }}
                 >
                   <span>{copy.createFirstTask}</span>
                 </button>
@@ -2826,7 +2847,10 @@ function TasksRouteView(): ReactNode {
                     type="button"
                     style={{ '--stagger-index': 2 } as StaggerStyle}
                     className="cedar-quiet-empty__cta cedar-spring-pop cedar-pressable"
-                    onClick={() => setActiveDock('create')}
+                    onClick={(event) => {
+                      createOriginRef.current = event.currentTarget;
+                      setActiveDock('create');
+                    }}
                   >
                     <span>{copy.createFirstTask}</span>
                   </button>
@@ -2897,15 +2921,16 @@ function TasksRouteView(): ReactNode {
         </div>
 
         {/* ── Floating 38px Liquid Morph Overlay anchored to the top-right triggers ── */}
-        <LiquidMorphOverlay
-          open={activeDock !== null}
-          morphKey={activeDock}
-          onClose={() => setActiveDock(null)}
-          triggerEl={activeDockTriggerEl}
-          hostRef={tasksMainRef}
-        >
-          {activeDock !== null ? (
-            <Suspense fallback={null}>
+        <Suspense fallback={null}>
+          <LiquidMorphOverlay
+            open={activeDock !== null}
+            morphKey={activeDock}
+            onClose={() => setActiveDock(null)}
+            triggerEl={activeDockTriggerEl}
+            fallbackFocusRef={createBtnRef}
+            hostRef={tasksMainRef}
+          >
+            {activeDock !== null ? (
               <LazyTaskSideDock
                 mode={activeDock}
                 locale={locale}
@@ -2930,9 +2955,9 @@ function TasksRouteView(): ReactNode {
                 onDeleteTask={deleteTask}
                 className="cedar-dock-card--inline"
               />
-            </Suspense>
-          ) : null}
-        </LiquidMorphOverlay>
+            ) : null}
+          </LiquidMorphOverlay>
+        </Suspense>
       </div>
 
       {hasOpenedDetail ? (

@@ -40,7 +40,7 @@ import {
 } from 'react';
 import { RollingNumber } from '../../components/RollingNumber';
 import { LiquidMorphOverlay } from '../../components/morph';
-import { morphListItemMotion } from '../../components/morph-motion';
+import { MORPH_SPRING, morphListItemMotion, taskTitleMorphId } from '../../components/morph-motion';
 import { useCredits } from '../../lib/auth-context';
 import { useI18n } from '../../lib/i18n';
 import { useOptionalRouter } from '../../lib/router';
@@ -514,7 +514,13 @@ const TaskRowItem = memo(function TaskRowItem({
               onClick={() => onInspectTask(task.id)}
               onKeyDown={onTitleKeyDown}
             >
-              {task.title}
+              <m.span
+                className="cedar-task-card__title-text"
+                layoutId={isReducedMotion ? undefined : taskTitleMorphId(task.id)}
+                transition={MORPH_SPRING}
+              >
+                {task.title}
+              </m.span>
             </button>
           </div>
 
@@ -805,6 +811,7 @@ function TasksSidePanelView({
   const filtersBtnRef = useRef<HTMLButtonElement | null>(null);
   const aiBtnRef = useRef<HTMLButtonElement | null>(null);
   const agentBtnRef = useRef<HTMLButtonElement | null>(null);
+  const createOriginRef = useRef<HTMLButtonElement | null>(null);
   const createBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const activeDockTriggerEl =
@@ -817,7 +824,7 @@ function TasksSidePanelView({
           : activeDock === 'agent'
             ? agentBtnRef.current
             : activeDock === 'create'
-              ? createBtnRef.current
+              ? createOriginRef.current
               : null;
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -1265,7 +1272,7 @@ function TasksSidePanelView({
               title={copy.archivedLabel}
               aria-expanded={activeDock === 'archived'}
               data-active={activeDock === 'archived' ? 'true' : undefined}
-              className="cedar-tasks-panel__icon-action cedar-pressable"
+              className="cedar-tasks-panel__icon-action devand-press"
               onPointerEnter={() => void loadTaskSideDock()}
               onClick={() => setActiveDock((curr) => (curr === 'archived' ? null : 'archived'))}
             >
@@ -1279,7 +1286,7 @@ function TasksSidePanelView({
               title={copy.filterTasks}
               aria-expanded={activeDock === 'filters'}
               data-active={activeDock === 'filters' || hasCustomFilters ? 'true' : undefined}
-              className="cedar-tasks-panel__icon-action cedar-pressable"
+              className="cedar-tasks-panel__icon-action devand-press"
               onPointerEnter={() => void loadTaskSideDock()}
               onClick={() => setActiveDock((curr) => (curr === 'filters' ? null : 'filters'))}
             >
@@ -1297,7 +1304,7 @@ function TasksSidePanelView({
               aria-expanded={activeDock === 'ai-activity'}
               data-active={activeDock === 'ai-activity' ? 'true' : undefined}
               className={cn(
-                'cedar-tasks-panel__ai-btn cedar-pressable',
+                'cedar-tasks-panel__ai-btn devand-press',
                 activeNote?.aiEnabled && 'cedar-tasks-panel__ai-btn--active',
               )}
               onClick={handleToggleAiActivityDock}
@@ -1314,7 +1321,7 @@ function TasksSidePanelView({
               aria-expanded={activeDock === 'agent'}
               data-active={activeDock === 'agent' ? 'true' : undefined}
               data-testid="tasks-agent-trigger"
-              className="cedar-tasks-panel__agent-btn cedar-pressable"
+              className="cedar-tasks-panel__agent-btn devand-press"
               onClick={() => setActiveDock((curr) => (curr === 'agent' ? null : 'agent'))}
             >
               <Bot size={15} strokeWidth={1.65} aria-hidden="true" />
@@ -1327,19 +1334,19 @@ function TasksSidePanelView({
               aria-label={copy.newTask}
               title={copy.newTask}
               aria-expanded={activeDock === 'create'}
-              className="cedar-tasks-panel__add-btn cedar-pressable"
+              className="cedar-tasks-panel__add-btn devand-primary-pill"
               onPointerEnter={() => void loadTaskSideDock()}
-              onClick={() => setActiveDock((curr) => (curr === 'create' ? null : 'create'))}
+              onClick={(event) => {
+                createOriginRef.current = event.currentTarget;
+                setActiveDock((curr) => (curr === 'create' ? null : 'create'));
+              }}
             >
               <Plus size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </header>
 
-        <div
-          className="cedar-tasks-panel__frame"
-          data-empty={tasks.length === 0 ? 'true' : undefined}
-        >
+        <div className="cedar-tasks-panel__frame">
           <div className="cedar-tasks-panel__scroll cedar-scroll-contain">
             {activeNote?.aiEnabled ? (
               aiSyncMode === 'auto' ? (
@@ -1450,7 +1457,10 @@ function TasksSidePanelView({
                   type="button"
                   style={{ '--stagger-index': 2 } as StaggerStyle}
                   className="cedar-quiet-empty__cta cedar-spring-pop cedar-pressable"
-                  onClick={() => setActiveDock('create')}
+                  onClick={(event) => {
+                    createOriginRef.current = event.currentTarget;
+                    setActiveDock('create');
+                  }}
                 >
                   <span>{copy.createFirstTask}</span>
                 </button>
@@ -1551,14 +1561,15 @@ function TasksSidePanelView({
       </div>
 
       {/* ── True Trigger-to-Modal Floating 38px Liquid Morph Overlay ── */}
-      <LiquidMorphOverlay
-        open={activeDock !== null}
-        morphKey={activeDock}
-        onClose={() => setActiveDock(null)}
-        triggerEl={activeDockTriggerEl}
-        hostRef={panelRef}
-      >
-        <Suspense fallback={null}>
+      <Suspense fallback={null}>
+        <LiquidMorphOverlay
+          open={activeDock !== null}
+          morphKey={activeDock}
+          onClose={() => setActiveDock(null)}
+          triggerEl={activeDockTriggerEl}
+          fallbackFocusRef={createBtnRef}
+          hostRef={panelRef}
+        >
           {activeDock === 'ai-activity' ? (
             <AiActivityCreditsBridge
               entries={aiActivityEntries}
@@ -1620,8 +1631,8 @@ function TasksSidePanelView({
               );
             })()
           )}
-        </Suspense>
-      </LiquidMorphOverlay>
+        </LiquidMorphOverlay>
+      </Suspense>
 
       {/* ── Standalone Task Inspector fallback (when NotesWorkspace isn't hosting it as a sibling) ── */}
       {!onInspectTask && taskModalMounted ? (

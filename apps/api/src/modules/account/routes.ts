@@ -106,7 +106,7 @@ export function createAccountRoutes(options: CreateAccountRoutesOptions = {}): H
         limits: options.exportLimits,
       });
       c.header('Cache-Control', 'no-store');
-      c.header('Content-Disposition', 'attachment; filename="cedar-export.json"');
+      c.header('Content-Disposition', 'attachment; filename="task-export.json"');
       if (truncated) {
         c.header('X-Cedar-Export-Truncated', 'true');
       }

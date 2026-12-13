@@ -28,7 +28,7 @@ export function CalendarPeriodJumpPopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="cedar-cal-topbar__period cedar-tabular cedar-pressable"
+          className="cedar-cal-topbar__period cedar-tabular devand-press"
           data-testid="calendar-period-label"
           aria-label={monthHeading}
         >
@@ -44,15 +44,12 @@ export function CalendarPeriodJumpPopover({
         aria-label={monthHeading}
         className="cedar-date-popover"
       >
-        {open ? (
-          <CalendarPickerSurface
-            key={`${anchorDateIso}-jump`}
-            selectedDate={parseLocalDateIso(anchorDateIso)}
-            today={referenceNow}
-            locale={locale}
-            onSelectDate={onSelectDate}
-          />
-        ) : null}
+        <CalendarPickerSurface
+          selectedDate={parseLocalDateIso(anchorDateIso)}
+          today={referenceNow}
+          locale={locale}
+          onSelectDate={onSelectDate}
+        />
       </PopoverContent>
     </Popover>
   );

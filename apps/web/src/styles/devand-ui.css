@@ -1,0 +1,37 @@
+/* devand-ui 1.0.0 (19ae5c1), adapted from nav.style-5, comp.pretty-tabs and
+   btn.style-7.primary-pill. Reuse the app's theme, focus and motion settings. */
+@layer theme {
+  :root {
+    --devand-orb-size: 3.25rem;
+    --devand-orb-active-radius: var(--radius-control);
+    --devand-orb-ease: cubic-bezier(0.38, 0.49, 0, 1.5);
+    --devand-press-ease: cubic-bezier(0.37, 1.42, 0.37, 1);
+  }
+}
+
+@layer components {
+  button.devand-primary-pill {
+    gap: var(--space-2);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduce-motion="true"]) button:is(.devand-primary-pill, .devand-press) {
+      transition:
+        background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out),
+        scale var(--dur-fast) var(--devand-press-ease);
+    }
+
+    :root:not([data-reduce-motion="true"])
+      button:is(.devand-primary-pill, .devand-press):active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.96;
+      transition-timing-function: var(--ease-out);
+    }
+  }
+}

@@ -18,13 +18,11 @@
 
 @keyframes cedar-sheet-enter {
   from {
-    opacity: 0.88;
-    filter: blur(6px);
+    opacity: 0.4;
     transform: translateY(100%);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
 }
@@ -32,12 +30,10 @@
 @keyframes cedar-sheet-exit {
   from {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
   to {
-    opacity: 0.88;
-    filter: blur(4px);
+    opacity: 0.4;
     transform: translateY(100%);
   }
 }
@@ -121,7 +117,7 @@
   }
 
   .cedar-sheet-content.cedar-sheet-slide[data-state="closed"] {
-    animation: cedar-sheet-exit var(--dur-base) var(--ease-drawer) forwards;
+    animation: cedar-sheet-exit 200ms var(--ease-out) forwards;
   }
 
   .cedar-sheet-content.cedar-sheet-slide[data-state="open"].cedar-sheet-content--dragging {

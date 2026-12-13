@@ -18,6 +18,7 @@ import { useOptionalAuthState } from '../lib/auth-context';
 import { LIVE_HINT_EVENT_NAME, useOptionalClients } from '../lib/clients';
 import { useI18n } from '../lib/i18n';
 import { type RouteTarget, matchAppRoute, useOptionalRouter } from '../lib/router';
+import { RadialReveal } from './morph';
 import './NotificationsPopover.css';
 
 const NOTIFICATIONS_LIST_LIMIT = 20;
@@ -1021,6 +1022,7 @@ function NotificationsPopoverInner({
         className={cn('cedar-notifications-popover', className)}
         aria-label={copy.title}
       >
+        <RadialReveal origin="anchor" />
         <header className="cedar-notifications__header">
           <div className="cedar-notifications__title-group">
             <PopoverTitle className="cedar-notifications__title">{copy.title}</PopoverTitle>

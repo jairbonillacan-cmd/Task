@@ -469,7 +469,7 @@ export function formatWorkspaceMarkdownExport(
   const copy = MARKDOWN_COPY[locale];
   const lines: string[] = [];
 
-  lines.push('# Cedar Workspace — Export');
+  lines.push('# Task — Export');
   lines.push('');
   lines.push(`- **${copy.dateLabel}:** ${doc.exportedAt}`);
   lines.push(`- **${copy.timezoneLabel}:** ${doc.timezone}`);

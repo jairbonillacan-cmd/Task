@@ -84,7 +84,7 @@
     min-block-size: 0;
     min-inline-size: 0;
     overflow: hidden;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-pane);
     box-shadow: var(--shadow-modal);
   }
@@ -95,10 +95,10 @@
     inset-inline-end: 0;
     z-index: calc(var(--z-dropdown, 30) - 2);
     width: min(25rem, calc(100vw - 2rem));
-    max-height: min(calc(100dvh - 2.5rem), 46rem);
+    max-height: min(calc(var(--cedar-vvh, 100dvh) - 2.5rem), 46rem);
     flex: 0 0 auto;
     border-radius: 2.375rem;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-pane);
     box-shadow: var(--shadow-modal);
   }
@@ -243,9 +243,9 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: var(--cedar-task-row-py, 0.9375rem) 1rem;
-    border-radius: var(--radius-card, 1.5rem);
+    border-radius: var(--radius-input);
     border: 1px solid var(--border-pane);
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-surface);
     color: var(--text-primary);
     transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), opacity
       var(--dur-base) var(--ease-out);
@@ -452,6 +452,10 @@
   .cedar-task-card__title-btn--done {
     text-decoration: line-through;
     color: var(--text-muted);
+  }
+
+  .cedar-task-card__title-text {
+    display: block;
   }
 
   .cedar-task-card__title-btn:focus-visible {

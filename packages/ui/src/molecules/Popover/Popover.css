@@ -65,7 +65,8 @@
   }
 
   .cedar-popover-content.cedar-popover-pop[data-state="open"] {
-    animation: cedar-popover-panel-in 200ms var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))
+    animation: cedar-popover-panel-in var(--popover-enter-duration, 200ms)
+      var(--popover-enter-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)))
       backwards;
   }
 

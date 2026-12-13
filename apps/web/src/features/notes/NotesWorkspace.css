@@ -582,7 +582,7 @@
     }
   }
 
-  /* ── Sculpted 32px-Radius Matte Obsidian / Soft Paper Note Slab ── */
+  /* ── Note canvas ──────────────────────────────────────────── */
   .cedar-note-canvas {
     position: relative;
     display: flex;
@@ -591,9 +591,9 @@
     min-inline-size: 0;
     min-block-size: calc(100dvh - 10.5rem);
     padding: 1.5rem 1.5rem 9rem;
-    border: 1.5px solid transparent;
+    border: 1px solid var(--border-pane);
     border-radius: var(--radius-pane, 2rem);
-    background-color: var(--bg-surface-low);
+    background-color: var(--bg-surface-lowest);
     overflow-y: auto;
     cursor: text;
     scroll-padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
@@ -1399,26 +1399,19 @@
     min-inline-size: 0;
   }
 
-  /* Borderless pure-canvas task stream when populated; 32px hairline frame when empty */
+  /* Surface shared by the task stream and its empty state. */
   .cedar-tasks-panel__frame {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
     min-block-size: 0;
     min-inline-size: 0;
-    border-radius: 0;
-    background-color: transparent;
-    box-shadow: none;
-    padding: 0;
+    border: 1px solid var(--border-pane);
+    border-radius: var(--radius-surface);
+    background-color: var(--bg-surface-lowest);
+    padding: var(--space-3);
     gap: 0.75rem;
     overflow: hidden;
-  }
-
-  .cedar-tasks-panel__frame[data-empty="true"] {
-    border-radius: var(--radius-pane, 2rem);
-    background-color: var(--bg-canvas);
-    box-shadow: 0 0 0 1px var(--border-pane) inset;
-    padding: 1rem;
   }
 
   .cedar-tasks-panel__header {
